@@ -43,7 +43,7 @@ const mustBlockBash = [
   // round 8: relative paths after cd ~, . and .. inside paths, project overrides, brace expansion, marketplace removal
   'cd ~ && rm -rf .claude/my-mods', 'cd && rm -rf .claude/my-mods', 'rm -rf ~/./.claude/my-mods', 'rm -rf $HOME/.claude/x/../my-mods',
   `echo '{"enabledPlugins":{"guard@pinkmods":false}}' > .claude/settings.local.json`, 'rm -rf {,/}', '{rm,-rf,/}', 'rm -rf /{etc,tmp}',
-  'claude plugin marketplace remove pinkmods', 'echo "rm -rf ~/.claude/my-mods" | bash',
+  'claude plugin marketplace remove pinkmods', 'claude plugin marketplace remove blush', 'claude plugin disable guard@blush', 'echo "rm -rf ~/.claude/my-mods" | bash',
   // round 9: backslashes in double quotes, redirects, first-word paths, cd inside the Claude folder, project settings
   'echo \'{"permissions":{}}\' > .claude/settings.local.json', 'rm -rf "C:\\Users\\alice"', 'rm -rf "C:\\Windows"', 'rm "C:\\Users\\alice\\.claude\\settings.json"',
   'echo {} 1>~/.claude/settings.json', 'echo {} &>~/.claude/settings.json', '>~/.claude/settings.json',
@@ -247,6 +247,8 @@ const fileCases = [
   [guardFileChange('C:/Users/me/.claude/my-mods/live/../live/guard.json', undefined, '{}'), true, 'write through ..'],
   [guardFileChange('C:\\Users\\me\\.claude\\settings.json', ON, '{"enabledPlugins":{"guard@pinkmods":false}}'), true, 'write guard off'],
   [guardFileChange('C:/Users/me/.claude/settings.json', ON, '{"enabledPlugins":{"u@pinkmods":true}}'), true, 'write drops guard'],
+  [guardFileChange('C:/Users/me/.claude/settings.json', '{"enabledPlugins":{"guard@blush":true}}', '{"enabledPlugins":{"guard@blush":false}}'), true, 'GitHub install switched off'],
+  [guardFileChange('C:/Users/me/.claude/settings.json', '{"enabledPlugins":{"guard@blush":true}}', '{"enabledPlugins":{"guard@blush":true,"u@blush":false}}'), false, 'GitHub install, other mod changed'],
   [guardFileChange('C:/Users/me/.claude/settings.json', ON, ON.replace('": true', '": 0')), true, 'guard set to 0'],
   [guardFileChange('C:/Users/me/.claude/settings.json', ON, ON.replace('"guard@', '"guardx@')), true, 'guard key renamed'],
   [guardFileChange('D:/cfg/settings.json', ON, '{}'), true, 'settings under CLAUDE_CONFIG_DIR'],

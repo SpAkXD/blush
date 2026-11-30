@@ -1,0 +1,98 @@
+{
+  "name": "blush",
+  "owner": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "description": "Themes, alerts, a safety guard and more for Claude Code and the Claude desktop app",
+  "plugins": [
+    {
+      "name": "pink-composer",
+      "source": "./mods/pink-composer",
+      "description": "Custom color theme and light animated background",
+      "version": "2.5.0",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    },
+    {
+      "name": "u",
+      "source": "./mods/u",
+      "description": "Shows 5-hour and weekly usage percentages under the typing bar",
+      "version": "2.4.7",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    },
+    {
+      "name": "guard",
+      "source": "./mods/guard",
+      "description": "Blocks dangerous shell commands like rm -rf on roots and force pushes",
+      "version": "2.30.1",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    },
+    {
+      "name": "turn-timer",
+      "source": "./mods/turn-timer",
+      "description": "Shows a toast when a turn takes longer than two minutes",
+      "version": "2.4.3",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    },
+    {
+      "name": "alerts",
+      "source": "./mods/alerts",
+      "description": "Tells you when Claude needs you: alerts, sounds, a prompt-cache timer, spoken summaries and a focus timer",
+      "version": "1.0.0",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    },
+    {
+      "name": "context",
+      "source": "./mods/context",
+      "description": "Warns as the context window fills, saves a handoff for the next session, and pins your rules in Claude's instructions",
+      "version": "1.0.0",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    },
+    {
+      "name": "ledger",
+      "source": "./mods/ledger",
+      "description": "What your sessions cost and how long you worked: /ledger, /timesheet, /diary, budget and break toasts",
+      "version": "1.0.0",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    },
+    {
+      "name": "workbench",
+      "source": "./mods/workbench",
+      "description": "Git snapshots before Claude changes files, /undo-last to put them back, and auto-format of edited files",
+      "version": "1.0.0",
+      "author": {
+        "name": "SpAkXD",
+        "url": "https://github.com/SpAkXD/blush"
+      },
+      "homepage": "https://spakxd.github.io/blush/"
+    }
+  ]
+}

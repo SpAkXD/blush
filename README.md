@@ -17,7 +17,11 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-theme.png" width="720" alt="The Theme tab in Blush">
+  <img src="assets/demo-themes.gif" width="680" alt="Switching Blush's colour presets: Pink, Lavender, Mint, Sky, Amber and Mono">
+</p>
+
+<p align="center">
+  <img src="assets/demo-terminal.gif" width="680" alt="blush-term turning on a theme, the secrets guard and the status line; the guard then blocks reading a .env file">
 </p>
 
 ## What you get
@@ -56,6 +60,29 @@ And the app itself:
 
 ## Install
 
+### Quickest: straight from Claude Code (any OS)
+
+No download. In Claude Code, run:
+
+```text
+/plugin marketplace add SpAkXD/blush
+/plugin install guard@blush
+```
+
+Swap `guard` for any mod: `pink-composer` (theme), `u` (usage), `turn-timer`, `alerts`, `context`, `ledger`, `workbench`. Start a new session to load it. The mods start with their default settings; to change settings or switch features on, use the Blush app or `blush-term` below.
+
+### With Scoop (Windows)
+
+```powershell
+scoop bucket add blush https://github.com/SpAkXD/blush
+scoop install blush        # the app
+scoop install blush-term   # the terminal version
+```
+
+(`winget install SpAkXD.Blush` once it's accepted into the winget catalog.)
+
+### The Blush app (Windows)
+
 1. Download **`Blush.exe`** from the [latest release](https://github.com/SpAkXD/blush/releases/latest). It's one file and doesn't need installing.
 2. Run it. Windows SmartScreen may warn you because the app isn't signed: click **More info**, then **Run anyway**.
 3. Click **Mod this client**.
@@ -76,7 +103,10 @@ From then on, use the **Theme** tab to change the look; running sessions follow 
 
 Everything Blush does, from a terminal, with arrow-key menus. It also works over SSH and on Linux.
 
-1. Download `blush-term-windows-x64.exe`, `blush-term-linux-x64` or `blush-term-linux-arm64` from the [latest release](https://github.com/SpAkXD/blush/releases/latest) and rename it to `blush-term` (on Linux, `chmod +x blush-term`).
+1. Download yours from the [latest release](https://github.com/SpAkXD/blush/releases/latest) and rename it to `blush-term`:
+   - Windows: `blush-term-windows-x64.exe` (or `scoop install blush-term`, see below)
+   - Linux: `blush-term-linux-x64` or `blush-term-linux-arm64`, then `chmod +x blush-term`
+   - macOS: `blush-term-osx-arm64` (Apple silicon) or `blush-term-osx-x64` (Intel), then `chmod +x blush-term && xattr -d com.apple.quarantine blush-term && codesign --sign - blush-term` (the build isn't signed; this marks it as yours). Not tested on a Mac yet: reports welcome.
 2. Run `blush-term` for the menus, or use one-line commands:
 
 ```text

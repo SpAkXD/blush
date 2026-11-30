@@ -654,7 +654,7 @@ function checkPowerShell(cmd, args, seg, feeders, at = t => t) {
 const HOME_ANCHOR = /^(?:~|\$HOME|\$\{HOME\}|\$\{?env:USERPROFILE\}?|\$\{?USERPROFILE\}?|%USERPROFILE%|(?:\/mnt)?\/[a-z]\/users\/[^/]+|[a-z]:\/users\/[^/]+|\/(?:home|users)\/[^/]+|\/root)$/i
 const CFG_ANCHOR = /^(?:\$\{?CLAUDE_CONFIG_DIR\}?|\$\{?env:CLAUDE_CONFIG_DIR\}?|%CLAUDE_CONFIG_DIR%)$/i
 const IN_CLAUDE = new Set(['my-mods', 'plugins', 'settings.json', 'settings.local.json'])
-const DISABLE_CMD = /\bplugins?\s+(?:disable|uninstall|remove|rm)\b.*guard|\bmarketplace\s+(?:remove|rm)\b.*pinkmods/i
+const DISABLE_CMD = /\bplugins?\s+(?:disable|uninstall|remove|rm)\b.*guard|\bmarketplace\s+(?:remove|rm)\b.*(?:pinkmods|blush)/i
 const READ_ONLY = new Set(['cat', 'type', 'ls', 'dir', 'head', 'tail', 'less', 'more', 'grep', 'rg', 'stat', 'wc', 'jq', 'file', 'du', 'tree', 'cd', 'pushd', 'popd', 'realpath', 'readlink', 'echo', 'printf', 'test', '[', 'diff', 'md5sum', 'sha256sum', 'get-content', 'gc', 'get-childitem', 'gci', 'get-item', 'gi', 'test-path', 'select-string', 'sls', 'set-location', 'write-output', 'write-host', 'convertfrom-json', 'get-filehash'])
 const CD = ['cd', 'pushd', 'popd', 'chdir', 'set-location', 'sl', 'push-location', 'pop-location']
 
@@ -1030,7 +1030,7 @@ export function touchesGuard(command, powershell = false, depth = 0, startCwd = 
     const c = base(w[0] ?? '').toLowerCase()
     const args = w.slice(1)
 
-    // claude plugin disable … guard, claude plugin marketplace remove pinkmods (quotes and backslashes ignored)
+    // claude plugin disable … guard, claude plugin marketplace remove pinkmods or blush (quotes and backslashes ignored)
     if (runsClaude(w) && DISABLE_CMD.test(seg.words.join(' ').replace(/["'`\\]/g, ''))) return true
 
     // a script handed to a shell, eval, ssh or iex (directly or piped from echo): check it as a command, in this folder
@@ -1119,9 +1119,14 @@ function guardSetting(text) {
     const j = JSON.parse(text)
     const ep = j !== null && typeof j === 'object' ? j.enabledPlugins : undefined
 
-    if (ep === null || typeof ep !== 'object' || !Object.prototype.hasOwnProperty.call(ep, 'guard@pinkmods')) return 'absent'
+    if (ep === null || typeof ep !== 'object') return 'absent'
+    // installed by Blush (pinkmods) or straight from GitHub (blush): either one switched off counts
+    const keys = ['guard@pinkmods', 'guard@blush'].filter(k => Object.prototype.hasOwnProperty.call(ep, k))
 
-    return ep['guard@pinkmods']
+    if (keys.length === 0) return 'absent'
+    const off = keys.find(k => ep[k] !== true)
+
+    return off === undefined ? true : ep[off]
   } catch {
     return 'invalid'
   }
@@ -1129,7 +1134,7 @@ function guardSetting(text) {
 
 // Write, Edit or NotebookEdit. before: the file as it is now (undefined if unknown or new);
 // after: the file as it would be (undefined if unknown). Blocks writes into the mod folders or the
-// guard's store, and any settings file change that takes "guard@pinkmods": true away or turns it off.
+// guard's store, and any settings file change that takes "guard@pinkmods" (or "guard@blush"): true away or turns it off.
 export function guardFileChange(path, before, after) {
   const p = normPath(path)
 

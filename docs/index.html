@@ -437,10 +437,11 @@
             <a class="btn" href="https://github.com/SpAkXD/blush/releases/latest/download/Blush.exe">Download Blush.exe</a>
             <a href="https://github.com/SpAkXD/blush">Read the source</a>
           </div>
-          <div class="meta">Windows 10 and 11 · 63 MB · free and open source (MIT)</div>
+          <div class="meta">Windows 10 and 11 · free and open source (MIT) · or <code>scoop install blush</code></div>
+          <div class="meta">Any OS, no download: <code>/plugin marketplace add SpAkXD/blush</code> in Claude Code</div>
         </div>
         <div class="frame">
-          <img src="assets/screenshot-theme.png" width="1084" height="690" alt="Blush's Theme tab: six colour presets, accent, background and panel colour pickers, and the floating shapes animation with sliders for count, speed and visibility" />
+          <img src="assets/demo-themes.gif" width="673" height="362" alt="Blush's Theme tab switching between its six presets: Pink, Lavender, Mint, Sky, Amber and Mono" />
         </div>
       </section>
 
@@ -559,22 +560,20 @@
       <section class="wrap guard flip" id="terminal" aria-labelledby="term-h">
         <div>
           <h2 id="term-h">Live in the terminal? So does Blush.</h2>
-          <p><code>blush-term</code> does everything the window does, with arrow-key menus or one-line commands, on Windows and Linux, over SSH too.</p>
+          <p><code>blush-term</code> does everything the window does, with arrow-key menus or one-line commands, on Windows, Linux and macOS, over SSH too.</p>
           <p>It also dresses up Claude Code in the terminal: a Blush colour theme that can follow your desktop colours, a status line with your model, branch, context and usage, and fun spinner words. Switch any of it off and your old settings come back.</p>
         </div>
-        <div class="term" role="img" aria-label="Two blush-term commands turning on the terminal theme and status line, followed by the status line they produce">
-          <div class="cmd">blush-term terminal follow</div>
-          <div class="ok">✓ Claude Code in the terminal now uses your Blush colours.</div>
-          <div class="cmd">blush-term terminal statusline on</div>
-          <div class="ok">✓ Status line on.</div>
-          <div class="sl"><span class="a">✿</span> Opus <span class="d">·</span> blush <span class="d">(main) ·</span> <span class="g">ctx 12%</span> <span class="d">·</span> <span class="y">5h 63%</span> <span class="d">3h ·</span> <span class="g">week 18%</span> <span class="d">5d</span></div>
-        </div>
+        <div class="frame"><img src="assets/demo-terminal.gif" width="900" height="380" alt="blush-term turns on the Mint theme, the secrets guard and the status line; then the guard blocks a request to read a .env file, and the status line shows model, branch, context and usage" /></div>
       </section>
 
       <section class="install" id="install" aria-labelledby="install-h">
         <div class="wrap">
           <div>
             <h2 id="install-h">Set up in a minute.</h2>
+            <p style="color: var(--soft); margin: 18px 0 0">
+              On any OS, straight from Claude Code: <code>/plugin marketplace add SpAkXD/blush</code>, then
+              <code>/plugin install guard@blush</code> (or any other mod). For every setting and feature, get the app:
+            </p>
             <ol class="steps">
               <li>Download <a href="https://github.com/SpAkXD/blush/releases/latest/download/Blush.exe">Blush.exe</a>. It's one file; nothing to install.</li>
               <li>Run it. Windows may say it protected your PC because the app isn't signed: choose <b>More info</b>, then <b>Run anyway</b>.</li>

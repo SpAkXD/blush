@@ -21,6 +21,9 @@ node tools/check-rules.mjs
 if ($LASTEXITCODE -ne 0) { throw 'guard rule lists are out of step' }
 node tools/check-versions.mjs
 if ($LASTEXITCODE -ne 0) { throw 'a mod changed without a version bump' }
+# the repository is a plugin marketplace too: /plugin marketplace add SpAkXD/blush
+node tools/make-marketplace.mjs
+if ($LASTEXITCODE -ne 0) { throw 'could not write the marketplace file' }
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\validate-mods.ps1
 if ($LASTEXITCODE -ne 0) { throw 'a Claude Code version on this machine refuses a mod' }
 
@@ -43,6 +46,15 @@ Remove-Item dist\*.xml -ErrorAction SilentlyContinue
 dotnet build terminal\BlushTerm.csproj -c Release -v q -o terminal\bin\check
 if ($LASTEXITCODE -ne 0) { throw 'the terminal version (blush-term) failed to build' }
 Remove-Item terminal\bin, terminal\obj -Recurse -Force -ErrorAction SilentlyContinue
-Copy-Item dist\Blush.exe .\Blush.exe -Force
+# The fresh build is kept as Blush.built.exe too (release.ps1 uses it), so a Blush window left open
+# never makes a release ship the old file; the copy in place is skipped while that window runs.
+Copy-Item dist\Blush.exe .\Blush.built.exe -Force
+
+try {
+  Copy-Item dist\Blush.exe .\Blush.exe -Force -ErrorAction Stop
+  "Built Blush.exe ($([math]::Round((Get-Item .\Blush.exe).Length / 1KB)) KB)"
+} catch {
+  "Built Blush.built.exe (Blush.exe is open, so it was left as it is until you close it)"
+}
+
 Remove-Item dist, bin, obj -Recurse -Force -ErrorAction SilentlyContinue
-"Built Blush.exe ($([math]::Round((Get-Item .\Blush.exe).Length / 1KB)) KB)"

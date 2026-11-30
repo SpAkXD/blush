@@ -20,7 +20,12 @@ static partial class Backend
 
         try
         {
-            var baseDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Claude", "claude-code");
+            // The desktop app's own Claude Code: %APPDATA%\Claude\claude-code on Windows,
+            // ~/Library/Application Support/Claude/claude-code on macOS.
+            var baseDir = OperatingSystem.IsMacOS()
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "Claude", "claude-code")
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Claude", "claude-code");
+            var exeName = OperatingSystem.IsWindows() ? "claude.exe" : "claude";
 
             if (TestHome == null && Directory.Exists(baseDir))
             {
@@ -28,7 +33,7 @@ static partial class Backend
                     .Select(d => (Dir: d, V: Version.TryParse(Path.GetFileName(d), out var v) ? v : null))
                     .Where(x => x.V != null)
                     .OrderByDescending(x => x.V)
-                    .SelectMany(x => Directory.GetDirectories(x.Dir).Select(h => Path.Combine(h, "claude.exe")))
+                    .SelectMany(x => Directory.GetDirectories(x.Dir).Select(h => Path.Combine(h, exeName)))
                     .FirstOrDefault(File.Exists);
 
                 if (best != null)

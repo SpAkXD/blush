@@ -1,0 +1,13 @@
+{
+    "version":  "1.3.0",
+    "description":  "Blush in the terminal: themes, alerts and a safety guard for Claude Code",
+    "homepage":  "https://spakxd.github.io/blush/",
+    "license":  "MIT",
+    "url":  "https://github.com/SpAkXD/blush/releases/download/v1.3.0/blush-term-windows-x64.exe#/blush-term.exe",
+    "hash":  "aa110247958fe0b248291c89d6f3192fde5844f4503af1ebcd85ebc96eae6576",
+    "bin":  "blush-term.exe",
+    "checkver":  "github",
+    "autoupdate":  {
+                       "url":  "https://github.com/SpAkXD/blush/releases/download/v$version/blush-term-windows-x64.exe#/blush-term.exe"
+                   }
+}
