@@ -284,7 +284,22 @@ static partial class Term
             return "";
         }
 
-        return left.TotalMinutes < 60 ? $"{left.TotalMinutes:0}m" : left.TotalHours < 48 ? $"{Math.Floor(left.TotalHours):0}h" : $"{Math.Floor(left.TotalDays):0}d";
+        // Two units (1h 55m, 3d 19h): the reset moment is UTC, so this is right in every time zone.
+        var minutes = Math.Max(1, (int)Math.Floor(left.TotalMinutes));
+
+        if (minutes < 60)
+        {
+            return $"{minutes}m";
+        }
+
+        var hours = minutes / 60;
+
+        if (hours < 24)
+        {
+            return minutes % 60 == 0 ? $"{hours}h" : $"{hours}h {minutes % 60}m";
+        }
+
+        return hours % 24 == 0 ? $"{hours / 24}d" : $"{hours / 24}d {hours % 24}h";
     }
 
     // The branch from .git/HEAD, without starting git (the status line runs after every reply).

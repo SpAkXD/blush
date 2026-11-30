@@ -138,6 +138,8 @@ const DEFAULTS: Opts = { enabled: true, show: 'both', separator: ' - ', resets: 
 
 let opts: Opts = DEFAULTS
 let limits: SessionRateLimit[] = []
+// when these numbers were measured (any session's), so every session shows the newest
+let limitsAt = 0
 let shown: string | undefined
 // false in a terminal-only session whose Blush status line already shows the usage on its own row
 let isWanted = true
@@ -175,6 +177,24 @@ async function wanted($: LiveEngine, state: LiveState): Promise<boolean> {
   return true
 }
 
+// Takes the saved numbers when they are newer than the ones shown (saved by any session).
+async function adoptSaved($: LiveEngine) {
+  try {
+    const at = await $.store.get('limitsAt')
+    const when = typeof at === 'number' ? at : 0
+
+    if (limits.length > 0 && when <= limitsAt) return
+    const saved = await $.store.get('limits')
+
+    if (typeof saved === 'string') {
+      limits = JSON.parse(saved)
+      limitsAt = when
+    }
+  } catch {
+    // keep what is shown
+  }
+}
+
 // Shows the line, or clears it where it isn't wanted; only when something changed.
 async function refresh($: LiveEngine, state: LiveState, force: boolean) {
   if (force || Date.now() - checkedAt > 30000) {
@@ -190,17 +210,22 @@ async function refresh($: LiveEngine, state: LiveState, force: boolean) {
   }
 }
 
+// Time until a reset, from the reset moment (UTC) and the clock: right in every time zone.
+// Two units, so 1 hour 55 minutes reads 1h 55m, not 1h.
 const left = (iso: string | undefined) => {
   if (iso === undefined) return ''
   const ms = Date.parse(iso) - Date.now()
 
   if (!(ms > 0)) return ''
-  const minutes = Math.round(ms / 60000)
+  const minutes = Math.max(1, Math.floor(ms / 60000))
 
   if (minutes < 60) return `${minutes}m`
   const hours = Math.floor(minutes / 60)
 
-  return hours < 48 ? `${hours}h` : `${Math.floor(hours / 24)}d`
+  if (hours < 24) return minutes % 60 === 0 ? `${hours}h` : `${hours}h ${minutes % 60}m`
+  const days = Math.floor(hours / 24)
+
+  return hours % 24 === 0 ? `${days}d` : `${days}d ${hours % 24}h`
 }
 
 const render = (): string | undefined => {
@@ -241,13 +266,7 @@ export const register: Register = on => {
     if (live !== undefined) applyOpts(live)
 
     // Show the last known numbers at once (fresh ones replace them after Claude's next reply).
-    try {
-      const saved = await $.store.get('limits')
-
-      if (typeof saved === 'string') limits = JSON.parse(saved)
-    } catch {
-      limits = []
-    }
+    await adoptSaved($)
 
     sessionState = state
     await refresh($, state, true)
@@ -258,6 +277,9 @@ export const register: Register = on => {
       const changed = await pollLive($, state)
 
       if (changed !== undefined) applyOpts(changed)
+      // another session (desktop or terminal) may have newer numbers: a session only learns its
+      // own after its own replies, and every session's usage counts against the same limits
+      await adoptSaved($)
       await refresh($, state, false)
     })
 
@@ -267,9 +289,11 @@ export const register: Register = on => {
   on('session.measure', async ($, e, next) => {
     if (Array.isArray(e.rateLimits) && e.rateLimits.length > 0) {
       limits = e.rateLimits
+      limitsAt = Date.now()
 
       try {
         await $.store.set('limits', JSON.stringify(limits))
+        await $.store.set('limitsAt', limitsAt)
       } catch {
         // the numbers still show; only the copy for the next session is lost
       }
