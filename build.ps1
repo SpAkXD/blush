@@ -2,8 +2,12 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-# One shared settings reader for every mod: tools/live.ts is the source.
-foreach ($m in 'pink-composer', 'u', 'guard', 'turn-timer') { Copy-Item tools\live.ts "mods\$m\hooks\live.ts" -Force }
+# One shared settings reader for every mod: tools/live.ts is the source, pasted into each
+# mod's own hooks file (older Claude Code refuses it as an import).
+node tools/inline-live.mjs
+if ($LASTEXITCODE -ne 0) { throw 'could not put the live settings reader into the mods' }
+node tools/check-dollar.mjs
+if ($LASTEXITCODE -ne 0) { throw 'a mod uses $ in a way some Claude Code versions refuse' }
 node mods/guard/tests/rules.test.mjs
 if ($LASTEXITCODE -ne 0) { throw 'guard tests failed' }
 node mods/guard/tests/fuzz.test.mjs
@@ -12,6 +16,8 @@ node tools/check-rules.mjs
 if ($LASTEXITCODE -ne 0) { throw 'guard rule lists are out of step' }
 node tools/check-versions.mjs
 if ($LASTEXITCODE -ne 0) { throw 'a mod changed without a version bump' }
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\validate-mods.ps1
+if ($LASTEXITCODE -ne 0) { throw 'a Claude Code version on this machine refuses a mod' }
 
 dotnet publish -c Release -r win-x64 --self-contained false `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o dist

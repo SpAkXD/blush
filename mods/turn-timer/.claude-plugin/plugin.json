@@ -1,5 +1,5 @@
 {
   "name": "turn-timer",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Shows a toast when a turn takes longer than two minutes"
 }

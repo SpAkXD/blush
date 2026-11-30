@@ -32,7 +32,7 @@
 And the app itself:
 
 - **Live settings**: change a colour or option and every running session updates in about 2 seconds, no restart.
-- **Health check and Repair**: one click checks every step (engine, mod files, settings, a real test session) and fixes what's wrong.
+- **Health check and Repair**: one click checks every step (engine, mod files, settings, a real test session) and fixes what's wrong. It also checks that the mods load in every Claude Code on your computer: the desktop app's and the one in your terminal are often different versions.
 - **Servers**: use Claude Code over SSH? Blush installs the mods on your servers and keeps their settings in sync.
 - **Browse**: find and install plugins from the marketplaces you have added.
 - **Add your own**: install a mod from a folder, or make a simple text line that shows under the typing bar.

@@ -1,7 +1,7 @@
 // The manager and `claude plugin update` tell a mod's code changed only by its version number.
 // This keeps a fingerprint of each mod's code (hooks and manifest, version left out) in
 // tools/mod-hashes.json and stops the build when the code changed but the version didn't.
-// build.ps1 runs it after copying tools/live.ts into the mods.
+// build.ps1 runs it after pasting tools/live.ts into the mods (tools/inline-live.mjs).
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

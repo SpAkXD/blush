@@ -43,6 +43,57 @@ static partial class Backend
         return FindExe("claude");
     }
 
+    // Every Claude Code that can run the mods here: the desktop app's newest engine and the one on PATH.
+    static List<(string Exe, string Where)> AllEngines()
+    {
+        var list = new List<(string, string)>();
+        var app = Engine();
+
+        if (app != null)
+        {
+            list.Add((app, app.Contains(Path.Combine("Claude", "claude-code"), StringComparison.OrdinalIgnoreCase) ? "the desktop app" : "the terminal"));
+        }
+
+        var onPath = FindExe("claude");
+
+        if (onPath != null && !list.Any(e => string.Equals(Path.GetFullPath(e.Item1), Path.GetFullPath(onPath), StringComparison.OrdinalIgnoreCase)))
+        {
+            list.Add((onPath, "the terminal"));
+        }
+
+        return list;
+    }
+
+    static async Task<JsonObject> LoadCheck(string engine, string where, List<string> mods)
+    {
+        var (_, v) = await Run(engine, new[] { "--version" }, 20000);
+        var version = v.Split('\n')[0].Replace("(Claude Code)", "").Trim();
+        var label = "Loads in Claude Code " + version + " (" + where + ")";
+        var runs = mods.Select(async m => (Mod: m, Result: await Run(engine, new[] { "plugin", "validate", Path.Combine(Root, m) }, 60000))).ToList();
+        var refused = new List<(string Mod, string Why)>();
+
+        foreach (var r in await Task.WhenAll(runs))
+        {
+            if (r.Result.Code != 0 || r.Result.Out.Contains("Validation failed"))
+            {
+                var why = r.Result.Out.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith("❯ modules") || l.Contains("did not load") || l.Contains("is passed to")) ?? "";
+                refused.Add((r.Mod, why.Length > 220 ? why[..220] + "…" : why));
+            }
+        }
+
+        if (refused.Count == 0)
+        {
+            return Check("load-" + version, label, "ok", "All " + mods.Count + " mods load");
+        }
+
+        // mods older than this Blush: Repair puts in the current ones, which every version is tested with
+        var old = refused.Any(x => VersionOf(Path.Combine(Root, x.Mod, ".claude-plugin", "plugin.json")) < EmbeddedVersion(x.Mod));
+        var detail = "Refuses " + string.Join(", ", refused.Select(x => x.Mod)) + (refused[0].Why.Length > 0 ? ": " + refused[0].Why : "") +
+            (old ? "" : ". These are the newest mods this Blush has: update Blush, or update this Claude Code (claude update).");
+
+        return Check("load-" + version, label, "bad", detail, old ? "repair" : null);
+    }
+
     static JsonObject Check(string id, string label, string level, string detail, string? fix = null) =>
         new() { ["id"] = id, ["label"] = label, ["level"] = level, ["detail"] = detail, ["fix"] = fix };
 
@@ -219,7 +270,7 @@ static partial class Backend
         checks.Add(Check("engine", "Claude Code engine", "ok", (ver.Split('\n')[0].Trim() + (fromApp ? " (the app's own)" : " (from PATH)")).Trim()));
 
         // 2. mod files on disk are the bundled version
-        var stale = Builtins.Where(b => !File.Exists(Path.Combine(Root, b, "hooks", "live.ts")) || VersionOf(Path.Combine(Root, b, ".claude-plugin", "plugin.json")) < EmbeddedVersion(b)).ToList();
+        var stale = Builtins.Where(b => !File.Exists(Path.Combine(Root, b, "hooks", "hooks.json")) || VersionOf(Path.Combine(Root, b, ".claude-plugin", "plugin.json")) < EmbeddedVersion(b)).ToList();
         checks.Add(stale.Count == 0
             ? Check("files", "Mod files", "ok", "Up to date in " + Root)
             : Check("files", "Mod files", "bad", "Old or missing: " + string.Join(", ", stale), "repair"));
@@ -266,6 +317,19 @@ static partial class Backend
                 : old
                     ? Check("mod-" + b, label, "bad", "Version " + v + " is older than " + EmbeddedVersion(b), "repair")
                     : Check("mod-" + b, label, "ok", "Version " + v + ", on" + (RestartPending(b) ? " (start a new session to load the change)" : "")));
+        }
+
+        // 3b. every Claude Code on this computer can load them. The desktop app's engine and the
+        // `claude` in a terminal are often different versions, and their mod checkers differ, so a
+        // mod that loads in one can be refused by the other ("hooks module did not load").
+        var enabled = Builtins.Where(b => installed.TryGetValue(b + "@" + Market, out var p) && (p["enabled"]?.GetValue<bool>() ?? false)).ToList();
+
+        if (enabled.Count > 0)
+        {
+            foreach (var (engine, where) in AllEngines())
+            {
+                checks.Add(await LoadCheck(engine, where, enabled));
+            }
         }
 
         // 4. live settings files

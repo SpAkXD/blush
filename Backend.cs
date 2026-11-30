@@ -462,6 +462,18 @@ static partial class Backend
             File.Move(tmp, dest, true);
         }
 
+        // Mods used to import a shared hooks/live.ts; the reader now sits inside each mod's own
+        // file (older Claude Code refused the import). The leftover copy goes.
+        foreach (var b in Builtins.Where(b => !newerOnDisk.Contains(b)))
+        {
+            var leftover = Path.Combine(Root, b, "hooks", "live.ts");
+
+            if (File.Exists(leftover) && asm.GetManifestResourceNames().All(n => n.Replace('\\', '/') != "mods/" + b + "/hooks/live.ts"))
+            {
+                try { File.Delete(leftover); } catch (Exception ex) { Note(ex); }
+            }
+        }
+
         WriteMarketplace();
     }
 
