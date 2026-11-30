@@ -24,6 +24,15 @@ if ($LASTEXITCODE -ne 0) { throw 'a mod changed without a version bump' }
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\validate-mods.ps1
 if ($LASTEXITCODE -ne 0) { throw 'a Claude Code version on this machine refuses a mod' }
 
+# Each mod's runtime tests (tests/*.test.ts) run its hooks in Claude Code's own test kit.
+if (Get-Command claude -ErrorAction SilentlyContinue) {
+  foreach ($m in Get-ChildItem mods -Directory | Where-Object { Test-Path "$($_.FullName)\tests\*.test.ts" }) {
+    $out = (claude plugin test $m.FullName 2>&1) -join "`n"
+    if ($LASTEXITCODE -ne 0 -or $out -notmatch '\b0 fail') { $out; throw "runtime tests failed: $($m.Name)" }
+    "runtime tests OK: $($m.Name)"
+  }
+}
+
 dotnet publish -c Release -r win-x64 --self-contained false `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o dist
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
