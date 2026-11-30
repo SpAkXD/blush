@@ -1,6 +1,6 @@
 {
   "name": "guard",
-  "version": "2.29.3",
+  "version": "2.30.0",
   "description": "Blocks dangerous shell commands like rm -rf on roots and force pushes",
   "author": {
     "name": "SpAkXD",

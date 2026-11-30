@@ -1,0 +1,11 @@
+{
+  "name": "context",
+  "version": "1.0.0",
+  "description": "Warns as the context window fills, saves a handoff for the next session, and pins your rules in Claude's instructions",
+  "author": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "homepage": "https://spakxd.github.io/blush/",
+  "icon": ".claude-plugin/icon.png"
+}

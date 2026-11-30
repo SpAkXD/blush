@@ -421,6 +421,7 @@
       <b>Blush</b>
       <nav aria-label="Main">
         <a href="#mods">Mods</a>
+        <a href="#extras">Extras</a>
         <a href="#terminal">Terminal</a>
         <a href="#install">Install</a>
         <a href="https://github.com/SpAkXD/blush">GitHub</a>
@@ -502,6 +503,57 @@
           <p>Quotes, pipes, <code>cd</code>, <code>bash -c</code>, PowerShell, wildcards and Windows paths are all followed, so a dangerous command can't hide behind a wrapper. Every build runs it against 667 written test cases and 48,265 generated commands.</p>
           <p class="fine">It's a seatbelt, not a sandbox: a script Claude writes and runs can still do anything you can. <a href="https://github.com/SpAkXD/blush/blob/main/docs/TECHNICAL.md#the-guard-what-it-covers">What it covers</a></p>
         </div>
+      </section>
+
+      <section class="wrap mods" id="extras" aria-labelledby="extras-h">
+        <div class="intro">
+          <h2 id="extras-h">21 extras. All off until you want them.</h2>
+          <p>Switch them on one by one on the Features tab or with <code>blush-term feature</code>. Nothing new runs, or even installs, until you do.</p>
+        </div>
+        <dl class="list">
+          <div class="row">
+            <dt>alerts</dt>
+            <dd>
+              Know when Claude needs you.
+              <span>A notification and a sound when a long turn ends or Claude waits for your permission, a heads-up when the model quietly changes, a prompt-cache countdown, three sound packs, replies read aloud, and a focus timer that holds it all until you're back.</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>context</dt>
+            <dd>
+              Stay ahead of a full context window.
+              <span>A warning band with Compact and Hand off buttons, <code>/handoff</code> notes the next session picks up, and rules you pin that survive compaction.</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>ledger</dt>
+            <dd>
+              See what your sessions cost and how long you worked.
+              <span>Spend per day and project with budget alerts, a time tracker with break nudges and a CSV timesheet, a daily diary of what changed, and a counter for "you're absolutely right".</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>workbench</dt>
+            <dd>
+              A safety net and tidy code.
+              <span>A git snapshot before risky edits with <code>/undo-last</code> to put files back, and your formatter run on every file Claude edits.</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>guard extras</dt>
+            <dd>
+              More things the guard can stop.
+              <span>Reading <code>.env</code> files and keys, commits to main, reading lockfiles and huge files whole, edits outside a folder you fence off, and turns that change too much at once.</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>theme</dt>
+            <dd>
+              A colour for every project, and a calm mode.
+              <span>Each project folder can have its own look, so you always know where Claude is working. Calm switches off the motion and tips, and brings them back when you're done.</span>
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <section class="wrap guard flip" id="terminal" aria-labelledby="term-h">

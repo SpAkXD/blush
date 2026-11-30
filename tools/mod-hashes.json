@@ -1,11 +1,23 @@
 {
+  "alerts": {
+    "hash": "88ec383b6d2bd181",
+    "version": "1.0.0"
+  },
+  "context": {
+    "hash": "282848991207c55e",
+    "version": "1.0.0"
+  },
   "guard": {
-    "hash": "78a88dd74db0b7bf",
-    "version": "2.29.3"
+    "hash": "40ad7383afbbd20d",
+    "version": "2.30.0"
+  },
+  "ledger": {
+    "hash": "f1a620d9de1ca1fd",
+    "version": "1.0.0"
   },
   "pink-composer": {
-    "hash": "b29ba66484507033",
-    "version": "2.4.6"
+    "hash": "64fde397f5b1708c",
+    "version": "2.5.0"
   },
   "turn-timer": {
     "hash": "270d096b1b1e07f6",
@@ -14,5 +26,9 @@
   "u": {
     "hash": "9016202fba6bd12c",
     "version": "2.4.7"
+  },
+  "workbench": {
+    "hash": "ae24beb044658d64",
+    "version": "1.0.0"
   }
 }

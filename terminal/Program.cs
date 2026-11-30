@@ -208,7 +208,7 @@ static partial class Term
         {
             Header(st, "Home");
             ModsTable(st);
-            var menu = new List<string> { "Mods", "Theme", "Claude Code in the terminal", "Health", "Servers", "Browse plugins", "Quit" };
+            var menu = new List<string> { "Mods", "Features", "Theme", "Claude Code in the terminal", "Health", "Servers", "Browse plugins", "Quit" };
 
             if (B(st, "restartAny"))
             {
@@ -224,6 +224,9 @@ static partial class Term
                     break;
                 case "Mods":
                     await ModsScreen();
+                    break;
+                case "Features":
+                    await FeaturesScreen();
                     break;
                 case "Theme":
                     await ThemeScreen();
@@ -256,7 +259,7 @@ static partial class Term
         t.AddColumn("State");
         t.AddColumn("What it does");
 
-        foreach (var m in st?["catalog"]?.AsArray() ?? new JsonArray())
+        foreach (var m in (st?["catalog"]?.AsArray() ?? new JsonArray()).Where(m => !(B(m, "featureMod") && !B(m, "installed"))))
         {
             var state = !B(m, "installed") ? "[grey]not installed[/]" : B(m, "enabled") ? "[green]on[/]" : "[grey]off[/]";
 
@@ -280,7 +283,7 @@ static partial class Term
             Header(st, "Mods");
             ModsTable(st);
 
-            var mods = (st["catalog"]?.AsArray() ?? new JsonArray()).ToList();
+            var mods = (st["catalog"]?.AsArray() ?? new JsonArray()).Where(m => !(B(m, "featureMod") && !B(m, "installed"))).ToList();
             var choices = mods.Select(m => S(m, "name")).ToList();
             choices.AddRange(new[] { "Mod this client (install every bundled mod)", "Add a mod from a folder", "Make a text line mod", "Back" });
             var c = Pick("Pick a mod to change, or an action:", choices.ToArray());
@@ -492,11 +495,29 @@ static partial class Term
                 "Shapes, speed and visibility",
                 wave ? "Edge wave: on (turn off)" : "Edge wave: off (turn on)",
                 "Wave strength and width",
+                "Colour per project",
+                B(q, "calm") ? "Calm: on (turn off)" : "Calm: off (turn on)",
                 "Back");
 
             if (c == "Back")
             {
                 return;
+            }
+
+            if (c == "Colour per project")
+            {
+                await ProjectsScreen();
+                q = await Call("quick");
+                continue;
+            }
+
+            if (c.StartsWith("Calm"))
+            {
+                var calm = await Call("calm", new JsonObject { ["on"] = !B(q, "calm") }, "Applying…");
+                note = (IsOk(calm) ? "[green]✓[/] " : "[red]✗[/] ") + Markup.Escape(S(calm, "message"));
+                q = await Call("quick");
+                theme = q["theme"]?.DeepClone() ?? theme;
+                continue;
             }
 
             switch (c)
@@ -826,6 +847,10 @@ static partial class Term
                 return await ThemeCommand(rest);
             case "terminal":
                 return await TerminalCommand(rest);
+            case "feature" or "features":
+                return await FeatureCommand(rest);
+            case "calm":
+                return Done(await Call("calm", new JsonObject { ["on"] = rest.Length == 0 || OnOff(rest[0]) }, "Applying…"));
             case "doctor" or "health" or "check":
                 {
                     var r = await Call("doctor", new JsonObject { ["deep"] = rest.Contains("--deep") || rest.Contains("deep") }, "Checking…");
@@ -993,6 +1018,10 @@ static partial class Term
         Row("blush-term theme key=value…", "accent= bg= panel= shapes=on|off count= speed= visibility= wave=on|off strength= width=");
         Row("blush-term terminal [preset]", "colour Claude Code in the terminal (same presets), or 'off'");
         Row("blush-term terminal statusline on|off", "usage and model line at the bottom of terminal Claude Code");
+        Row("blush-term feature [list]", "the optional features: alerts, context, ledger, workbench, guard extras");
+        Row("blush-term feature <group>/<id> on|off", "switch one, e.g. blush-term feature alerts/needsYou on");
+        Row("blush-term feature <group>/<id> key=value", "change a setting, e.g. alerts/needsYou after=30");
+        Row("blush-term calm on|off", "calm preset: no animation, reduced motion, no tips");
         Row("blush-term doctor [--deep]", "check everything (--deep starts a hidden test session)");
         Row("blush-term repair", "fix the mod files and settings");
         Row("blush-term servers | sync <host>", "list SSH servers, or send the settings to one");

@@ -429,6 +429,37 @@
         font-size: 13px;
         opacity: 0.9;
       }
+      .feat .list {
+        gap: 8px;
+      }
+      .feat .fields {
+        align-items: flex-end;
+      }
+      .feat textarea {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--text);
+        padding: 8px 10px;
+        font: 12px Consolas, monospace;
+        width: 100%;
+        min-width: 320px;
+        resize: vertical;
+      }
+      .feat textarea:focus {
+        outline: none;
+        border-color: var(--acc);
+      }
+      .proj {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .proj input[type='text'] {
+        flex: 1;
+        min-width: 240px;
+      }
       .hint {
         color: var(--dim);
         font-size: 12px;
@@ -789,6 +820,7 @@
           Blush
         </div>
         <button class="nav on" data-p="mods" aria-current="page">Mods</button>
+        <button class="nav" data-p="features">Features</button>
         <button class="nav" data-p="health">
           Health
           <span class="dot" id="hdot" title="Checking..."></span>
@@ -826,6 +858,20 @@
             <div class="skel"></div>
           </div>
           <div id="others" class="hint"></div>
+        </div>
+
+        <div class="page" id="p-features">
+          <div class="hero">
+            <div style="flex: 1">
+              <h2>Features</h2>
+              <p>Extras you switch on one at a time. Everything starts off, and a change reaches running sessions in about 2 seconds.</p>
+            </div>
+          </div>
+          <div id="features">
+            <div class="skel"></div>
+            <div class="skel"></div>
+            <div class="skel"></div>
+          </div>
         </div>
 
         <div class="page" id="p-health">
@@ -922,6 +968,28 @@
                 <span id="v-wp"></span>
                 <input type="range" id="wp" min="180" max="520" step="10" />
               </label>
+            </div>
+          </div>
+          <div class="card" id="projcard">
+            <h3>Colour per project</h3>
+            <p class="hint" style="margin: -4px 0 12px">
+              Sessions in these folders get their own colours, so you always see where Claude is working. A new session picks them up.
+            </p>
+            <div class="list" id="projects"></div>
+            <div class="row" style="margin-top: 12px">
+              <button class="btn sm" id="projadd">Add a folder</button>
+              <button class="btn sm pri" id="projsave">Save</button>
+            </div>
+          </div>
+          <div class="card" id="calmcard">
+            <div class="row" style="justify-content: space-between; flex-wrap: nowrap">
+              <div>
+                <h3 style="margin: 0 0 4px">Calm</h3>
+                <div class="hint" style="margin: 0">
+                  No animated background or wave, reduced motion and no tips in the terminal. Turning it off brings your settings back.
+                </div>
+              </div>
+              <div class="sw" id="calm" aria-label="Calm"></div>
             </div>
           </div>
           <div class="card" id="wavecard">
@@ -1182,6 +1250,28 @@
               { label: 'Live settings: pink-composer', level: 'ok', detail: 'Saved Nov 26 16:20. Last read by a session Nov 26 16:21.' },
             ],
           }
+        if (cmd === 'features')
+          return {
+            ok: true,
+            schema: {
+              alerts: {
+                title: 'Alerts',
+                about: 'Lets you know when Claude needs you.',
+                features: [
+                  {
+                    id: 'needsYou',
+                    title: 'Needs-you alert',
+                    about: 'A notification and a sound when Claude finishes a longer turn or stops to ask your permission.',
+                    fields: [
+                      { key: 'on', type: 'bool', label: 'On', default: false },
+                      { key: 'after', type: 'number', label: 'Only for turns longer than (seconds)', min: 0, max: 600, step: 5, default: 20 },
+                    ],
+                  },
+                ],
+              },
+            },
+            values: { alerts: { needsYou: { on: false, after: 20 } } },
+          }
         if (cmd === 'waveScript') return { ok: true, script: '// wave' }
         if (cmd === 'applyTheme') return { ok: true, message: 'Applied. Running sessions update within about 2 seconds.' }
         return { ok: true, message: 'Preview mode: ' + cmd }
@@ -1368,6 +1458,7 @@
           return
         }
         el.innerHTML = st.catalog
+          .filter(m => !(m.featureMod && !m.installed))
           .map(m => {
             const canOpt = OPTION_MODS.includes(m.name)
             const outdated = m.installed && m.bundled && m.version && cmp(m.version, m.bundled) < 0
@@ -2079,6 +2170,187 @@
         } else await refresh()
         await runDoctor(false)
       })()
+
+      // ---------- features ----------
+      let feats = null
+      const openFeat = {}
+      const featTimers = {}
+      async function loadFeatures() {
+        const r = await call('features', null, null, true)
+        if (r && r.ok) {
+          feats = r
+          drawFeatures()
+        }
+      }
+      function fieldHtml(mod, id, f, v) {
+        const name = esc(mod + '/' + id + '/' + f.key)
+        if (f.type === 'bool') return `<label class="chk"><input type="checkbox" data-ff="${name}" ${v ? 'checked' : ''}>${esc(f.label)}</label>`
+        if (f.type === 'number')
+          return `<label class="f">${esc(f.label)}<input type="number" data-ff="${name}" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${esc(v)}" style="width:140px;min-width:0"></label>`
+        if (f.type === 'select')
+          return `<label class="f">${esc(f.label)}<select data-ff="${name}">${f.options
+            .map(o => `<option value="${esc(o.value)}" ${o.value === v ? 'selected' : ''}>${esc(o.label)}</option>`)
+            .join('')}</select></label>`
+        if (f.lines)
+          return `<label class="f" style="flex-basis:100%">${esc(f.label)}<textarea data-ff="${name}" rows="${f.lines}" maxlength="${f.maxLength || 1000}" spellcheck="false">${esc(v)}</textarea></label>`
+        return `<label class="f">${esc(f.label)}<input type="text" data-ff="${name}" maxlength="${f.maxLength || 200}" value="${esc(v)}"></label>`
+      }
+      function drawFeatures() {
+        const el = $('#features')
+        if (!feats) return
+        el.innerHTML = ['alerts', 'context', 'ledger', 'workbench', 'guard']
+          .filter(m => feats.schema[m])
+          .map(mod => {
+            const g = feats.schema[mod]
+            return `<div class="card feat"><h3>${esc(g.title)}</h3><p class="hint" style="margin:-4px 0 12px">${esc(g.about)}</p><div class="list">${g.features
+              .map(f => {
+                const v = feats.values[mod][f.id]
+                const key = mod + '/' + f.id
+                const more = f.fields.filter(x => x.key !== 'on')
+                return `<div class="item" data-feat="${esc(key)}"><div class="head"><div class="meta"><div class="name">${esc(f.title)}</div><div class="desc">${esc(f.about)}</div></div>${
+                  more.length
+                    ? `<button class="btn sm" data-fopt="${esc(key)}" aria-expanded="${openFeat[key] ? 'true' : 'false'}" aria-label="Settings for ${esc(f.title)}">Settings</button>`
+                    : ''
+                }<div class="sw ${v.on ? 'on' : ''}" data-fsw="${esc(key)}" aria-label="${esc(f.title)}"></div></div>${
+                  more.length
+                    ? `<div class="opts ${openFeat[key] ? 'on' : ''}" ${openFeat[key] ? '' : 'inert'}><div class="oin"><div class="row fields">${more
+                        .map(x => fieldHtml(mod, f.id, x, v[x.key]))
+                        .join('')}</div></div></div>`
+                    : ''
+                }</div>`
+              })
+              .join('')}</div></div>`
+          })
+          .join('')
+        enter(el, 'features')
+      }
+      async function saveFeature(mod, id, values, slow) {
+        const r = await call('setFeature', { mod, feature: id, values }, slow ? 'Installing the ' + mod + ' mod…' : null, !slow)
+        if (r.ok) {
+          feats.values[mod][id] = values
+          if (r.restart) refresh()
+        }
+        return r
+      }
+      $('#features').onclick = async e => {
+        const o = e.target.closest('[data-fopt]')
+        if (o) {
+          const k = o.dataset.fopt
+          openFeat[k] = !openFeat[k]
+          const box = o.closest('.item').querySelector('.opts')
+          box.classList.toggle('on', openFeat[k])
+          box.toggleAttribute('inert', !openFeat[k])
+          o.setAttribute('aria-expanded', String(openFeat[k]))
+          return
+        }
+        const s = e.target.closest('[data-fsw]')
+        if (!s || s.getAttribute('aria-disabled') === 'true') return
+        const [mod, id] = s.dataset.fsw.split('/')
+        const v = { ...feats.values[mod][id], on: !feats.values[mod][id].on }
+        // switching on a feature of a mod that isn't installed yet installs it: show the spinner
+        const install = v.on && (st.catalog || []).some(m => m.name === mod && m.featureMod && !(m.installed && m.enabled))
+        s.classList.toggle('on', v.on)
+        const r = await saveFeature(mod, id, v, install)
+        if (!r.ok) s.classList.toggle('on', !v.on)
+      }
+      function featInput(t) {
+        const k = t.dataset.ff
+        clearTimeout(featTimers[k])
+        featTimers[k] = setTimeout(async () => {
+          const [mod, id, key] = k.split('/')
+          const f = feats.schema[mod].features.find(x => x.id === id).fields.find(x => x.key === key)
+          let val = t.type === 'checkbox' ? t.checked : t.value
+          if (f.type === 'number') {
+            val = Number(val)
+            if (!isFinite(val)) return
+          }
+          await saveFeature(mod, id, { ...feats.values[mod][id], [key]: val }, false)
+        }, 450)
+      }
+      $('#features').addEventListener('change', e => e.target.dataset && e.target.dataset.ff && featInput(e.target))
+      $('#features').addEventListener('input', e => e.target.dataset && e.target.dataset.ff && e.target.type !== 'checkbox' && featInput(e.target))
+      $$('.nav[data-p="features"]').forEach(b => b.addEventListener('click', () => !feats && loadFeatures()))
+
+      // ---------- colour per project ----------
+      let projects = []
+      function drawProjects() {
+        const el = $('#projects')
+        el.innerHTML = projects.length
+          ? projects
+              .map(
+                (p, i) =>
+                  `<div class="proj"><input type="text" data-pp="${i}" value="${esc(p.path)}" placeholder="Folder, like C:\\code\\shop" aria-label="Project folder"><button class="btn sm" data-pick="${i}">Choose…</button><select data-pr="${i}" aria-label="Colours">${Object.keys(
+                    PRESETS,
+                  )
+                    .map(n => `<option ${p.label === n ? 'selected' : ''}>${n}</option>`)
+                    .join('')}<option value="Custom" ${PRESETS[p.label] ? '' : 'selected'}>Custom</option></select><input type="color" data-pa="${i}" value="${hex(
+                    p.accent,
+                  )}" aria-label="Accent colour"><button class="btn sm" data-pdel="${i}">Remove</button></div>`,
+              )
+              .join('')
+          : '<div class="hint" style="margin:0">No project has its own colours yet.</div>'
+      }
+      $('#projects').addEventListener('input', e => {
+        const t = e.target
+        if (t.dataset.pp !== undefined) projects[+t.dataset.pp].path = t.value
+        if (t.dataset.pa !== undefined) Object.assign(projects[+t.dataset.pa], { accent: t.value, label: 'Custom' })
+      })
+      $('#projects').addEventListener('change', e => {
+        const t = e.target
+        if (t.dataset.pr === undefined || !PRESETS[t.value]) return
+        const [accent, bg, panel] = PRESETS[t.value]
+        Object.assign(projects[+t.dataset.pr], { label: t.value, accent, bg, panel })
+        drawProjects()
+      })
+      $('#projects').onclick = async e => {
+        const pick = e.target.closest('[data-pick]')
+        if (pick) {
+          const r = await call('pickFolder', null, null, true)
+          if (r.ok && r.path) {
+            projects[+pick.dataset.pick].path = r.path
+            drawProjects()
+          }
+        }
+        const del = e.target.closest('[data-pdel]')
+        if (del) {
+          projects.splice(+del.dataset.pdel, 1)
+          drawProjects()
+        }
+      }
+      $('#projadd').onclick = () => {
+        const [accent, bg, panel] = PRESETS.Mint
+        projects.push({ path: '', label: 'Mint', accent, bg, panel })
+        drawProjects()
+        const inputs = $$('#projects [data-pp]')
+        if (inputs.length) inputs[inputs.length - 1].focus()
+      }
+      $('#projsave').onclick = async () => {
+        const r = await call('projectThemes', { projects: projects.filter(p => p.path.trim()) }, 'Checking the colours…')
+        if (r.ok) {
+          projects = r.projects || []
+          drawProjects()
+        }
+      }
+
+      // ---------- calm ----------
+      $('#calm').onclick = async () => {
+        const on = !$('#calm').classList.contains('on')
+        const r = await call('calm', { on }, on ? 'Calming things down…' : 'Bringing your settings back…')
+        if (!r.ok) return
+        $('#calm').classList.toggle('on', on)
+        const q = await raw('quick')
+        if (q && q.theme) {
+          theme = { ...theme, ...q.theme }
+          syncTheme()
+        }
+      }
+
+      raw('quick').then(q => {
+        projects = (q && q.projects) || []
+        drawProjects()
+        $('#calm').classList.toggle('on', !!(q && q.calm))
+      })
+      loadFeatures()
     </script>
   </body>
 </html>

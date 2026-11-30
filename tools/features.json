@@ -1,0 +1,202 @@
+{
+  "_about": "Every optional feature, described once. The backend validates options against this, and the window and blush-term draw their settings from it. Every feature is off until the person turns it on. Field types: bool, number (min, max, step), select (options), text (maxLength, lines).",
+  "mods": {
+    "alerts": {
+      "title": "Alerts",
+      "about": "Lets you know when Claude needs you, and keeps you posted while you're away.",
+      "features": [
+        {
+          "id": "needsYou",
+          "title": "Needs-you alert",
+          "about": "A notification and a sound when Claude finishes a longer turn or stops to ask your permission.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "after", "type": "number", "label": "Only for turns longer than (seconds)", "min": 0, "max": 600, "step": 5, "default": 20 },
+            { "key": "permission", "type": "bool", "label": "Also when Claude waits for your permission", "default": true },
+            { "key": "notify", "type": "bool", "label": "System notification", "default": true },
+            { "key": "sound", "type": "bool", "label": "Play a sound", "default": true }
+          ]
+        },
+        {
+          "id": "modelSwitch",
+          "title": "Model-switch alert",
+          "about": "Tells you when a reply came from a different model than the one before, such as a quiet fallback.",
+          "fields": [{ "key": "on", "type": "bool", "label": "On", "default": false }]
+        },
+        {
+          "id": "cacheTimer",
+          "title": "Prompt-cache timer",
+          "about": "Counts down how long the prompt cache stays warm after a reply, and warns before it goes cold (a cold resume re-reads the whole conversation).",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "ttl", "type": "select", "label": "Cache lifetime", "options": [{ "value": "5m", "label": "5 minutes" }, { "value": "1h", "label": "1 hour" }], "default": "5m" },
+            { "key": "warn", "type": "number", "label": "Warn this many seconds before it goes cold", "min": 10, "max": 600, "step": 10, "default": 60 }
+          ]
+        },
+        {
+          "id": "sounds",
+          "title": "Sound pack",
+          "about": "The sounds the alerts play.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "pack", "type": "select", "label": "Pack", "options": [{ "value": "chime", "label": "Chime" }, { "value": "retro", "label": "Retro" }, { "value": "calm", "label": "Calm" }], "default": "chime" }
+          ]
+        },
+        {
+          "id": "speak",
+          "title": "Spoken summary",
+          "about": "Reads the start of Claude's reply aloud when a turn ends, code left out.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "maxChars", "type": "number", "label": "Read at most (characters)", "min": 50, "max": 2000, "step": 50, "default": 300 },
+            { "key": "after", "type": "number", "label": "Only for turns longer than (seconds)", "min": 0, "max": 600, "step": 5, "default": 30 }
+          ]
+        },
+        {
+          "id": "focus",
+          "title": "Focus mode",
+          "about": "/focus-timer starts a timer that holds these alerts until it ends, then shows one summary of what Claude finished.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On (adds /focus-timer)", "default": false },
+            { "key": "minutes", "type": "number", "label": "Minutes", "min": 5, "max": 180, "step": 5, "default": 25 }
+          ]
+        }
+      ]
+    },
+    "context": {
+      "title": "Context",
+      "about": "Keeps an eye on the context window and keeps your rules in it.",
+      "features": [
+        {
+          "id": "contextWarn",
+          "title": "Context warning and handoff",
+          "about": "A band above the prompt as the context fills up, and /handoff to save notes the next session picks up.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "levels", "type": "text", "label": "Warn at these percentages", "maxLength": 20, "default": "70,85,95" },
+            { "key": "loadHandoff", "type": "bool", "label": "Load HANDOFF.md at the start of a session", "default": true }
+          ]
+        },
+        {
+          "id": "pinRules",
+          "title": "Pinned rules",
+          "about": "Rules kept in Claude's instructions for the whole session, so compaction can't drop them.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "rules", "type": "text", "label": "Your rules", "maxLength": 4000, "lines": 6, "default": "" }
+          ]
+        }
+      ]
+    },
+    "ledger": {
+      "title": "Ledger",
+      "about": "What your sessions cost and how long you worked, kept on this computer.",
+      "features": [
+        {
+          "id": "spend",
+          "title": "Spend ledger",
+          "about": "Cost per session, day and project at API prices (/ledger), with budget alerts.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On (adds /ledger)", "default": false },
+            { "key": "daily", "type": "number", "label": "Daily budget in USD (0 for none)", "min": 0, "max": 10000, "step": 1, "default": 0 },
+            { "key": "weekly", "type": "number", "label": "Weekly budget in USD (0 for none)", "min": 0, "max": 50000, "step": 5, "default": 0 }
+          ]
+        },
+        {
+          "id": "time",
+          "title": "Time tracker",
+          "about": "Active time per project today and this week, /timesheet for a CSV, and a nudge to take a break.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On (adds /timesheet)", "default": false },
+            { "key": "breakAfter", "type": "number", "label": "Suggest a break after (minutes, 0 for never)", "min": 0, "max": 480, "step": 15, "default": 90 }
+          ]
+        },
+        {
+          "id": "diary",
+          "title": "Session diary",
+          "about": "Notes which files each turn changed, with your prompt, in a daily log (/diary).",
+          "fields": [{ "key": "on", "type": "bool", "label": "On (adds /diary)", "default": false }]
+        },
+        {
+          "id": "apologies",
+          "title": "\"You're absolutely right\" counter",
+          "about": "Counts Claude's apologies and your corrections, just for fun.",
+          "fields": [{ "key": "on", "type": "bool", "label": "On", "default": false }]
+        }
+      ]
+    },
+    "workbench": {
+      "title": "Workbench",
+      "about": "Safety nets and tidying for code Claude changes.",
+      "features": [
+        {
+          "id": "snapshot",
+          "title": "Snapshot and undo",
+          "about": "Saves a git snapshot before Claude edits files or runs risky commands, and /undo-last puts the files back.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On (adds /undo-last)", "default": false },
+            { "key": "every", "type": "number", "label": "At most one snapshot every (minutes)", "min": 1, "max": 120, "step": 1, "default": 10 }
+          ]
+        },
+        {
+          "id": "format",
+          "title": "Auto-format",
+          "about": "Runs your formatter on each file Claude edits. One line per rule: extensions = command, {file} for the file.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "rules", "type": "text", "label": "Formatters", "maxLength": 2000, "lines": 5, "default": ".js .jsx .ts .tsx .json .css .md = prettier --write {file}\n.py = black -q {file}\n.rs = rustfmt {file}\n.go = gofmt -w {file}" }
+          ]
+        }
+      ]
+    },
+    "guard": {
+      "title": "Guard extras",
+      "about": "More things the guard can block. They are separate from its main rules and start off.",
+      "features": [
+        {
+          "id": "secrets",
+          "title": "Secrets guard",
+          "about": "Stops Claude reading .env files, keys and secrets folders, and commands that print secrets.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "paths", "type": "text", "label": "More paths to keep secret (one per line, * allowed)", "maxLength": 1000, "lines": 3, "default": "" }
+          ]
+        },
+        {
+          "id": "branch",
+          "title": "Branch guard",
+          "about": "Stops commits and pushes on protected branches, and --no-verify.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "branches", "type": "text", "label": "Protected branches (comma separated, * allowed)", "maxLength": 200, "default": "main, master, release*" }
+          ]
+        },
+        {
+          "id": "tokenWaste",
+          "title": "Token-waste guard",
+          "about": "Stops Claude reading lockfiles, node_modules, build output, minified files and very long files whole.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "maxLines", "type": "number", "label": "Longest file to read whole (lines)", "min": 200, "max": 50000, "step": 100, "default": 2000 }
+          ]
+        },
+        {
+          "id": "fence",
+          "title": "Scope fence",
+          "about": "/fence <folder> keeps Claude's edits inside that folder until /fence off.",
+          "fields": [{ "key": "on", "type": "bool", "label": "On (adds /fence)", "default": false }]
+        },
+        {
+          "id": "diffBudget",
+          "title": "Diff budget",
+          "about": "Pauses Claude's edits when one turn changes more than you set, until you allow more.",
+          "fields": [
+            { "key": "on", "type": "bool", "label": "On", "default": false },
+            { "key": "files", "type": "number", "label": "Files per turn", "min": 1, "max": 200, "step": 1, "default": 10 },
+            { "key": "lines", "type": "number", "label": "Changed lines per turn", "min": 20, "max": 20000, "step": 20, "default": 500 }
+          ]
+        }
+      ]
+    }
+  }
+}

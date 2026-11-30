@@ -1,0 +1,11 @@
+{
+  "name": "workbench",
+  "version": "1.0.0",
+  "description": "Git snapshots before Claude changes files, /undo-last to put them back, and auto-format of edited files",
+  "author": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "homepage": "https://spakxd.github.io/blush/",
+  "icon": ".claude-plugin/icon.png"
+}

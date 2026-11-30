@@ -29,6 +29,19 @@
 | **guard** | Blocks dangerous shell commands before Claude runs them: `rm -rf` on your home or system folders, force pushes, `git reset --hard`, disk wipes and more. You can add your own patterns. |
 | **turn-timer** | Pops up a note when Claude has been working on one turn for more than two minutes. |
 
+### 21 extras, all off until you want them
+
+Switch them on one by one on the **Features** tab (or `blush-term feature`). A feature's mod is only installed the first time you switch one of its features on.
+
+| Group | Features |
+| --- | --- |
+| **Alerts** | Needs-you alert (notification and sound when Claude finishes or waits for permission) · model-switch alert · prompt-cache timer · sound packs (chime, retro, calm) · spoken summary · focus mode (`/focus-timer` holds alerts, then sums up) |
+| **Context** | Context warning band with Compact and Hand off buttons, `/handoff` writes `HANDOFF.md` that the next session loads · pinned rules that survive compaction |
+| **Ledger** | Spend ledger with daily and weekly budgets (`/ledger`) · time tracker with break nudges and a CSV timesheet (`/timesheet`) · session diary (`/diary`) · a "you're absolutely right" counter |
+| **Workbench** | Git snapshot before risky edits, `/undo-last` to put files back · auto-format after each edit (prettier, black, rustfmt, gofmt or your own) |
+| **Guard extras** | Secrets guard (.env, keys, `env` dumps) · branch guard (main/master, `--no-verify`) · token-waste guard (lockfiles, node_modules, huge files) · scope fence (`/fence src/ui`) · diff budget per turn |
+| **Theme** | Colour per project (each folder its own look) · Calm preset (no motion, no tips; switching it off restores your settings) |
+
 And the app itself:
 
 - **Live settings**: change a colour or option and every running session updates in about 2 seconds, no restart.

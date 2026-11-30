@@ -304,7 +304,11 @@ static partial class Backend
 
             if (inst == null)
             {
-                checks.Add(Check("mod-" + b, label, b is "pink-composer" or "u" ? "warn" : "info", "Not installed", "install:" + b));
+                if (!FeatureMods.Contains(b))
+                {
+                    checks.Add(Check("mod-" + b, label, b is "pink-composer" or "u" ? "warn" : "info", "Not installed", "install:" + b));
+                }
+
                 continue;
             }
 

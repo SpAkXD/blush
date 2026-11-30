@@ -28,6 +28,7 @@
   <ItemGroup>
     <EmbeddedResource Include="ui\**\*" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="tools\derive.mjs" LogicalName="tools/derive.mjs" />
+    <EmbeddedResource Include="tools\features.json" LogicalName="tools/features.json" />
     <EmbeddedResource Include="desktop-paste\wave-bump-paste.js" LogicalName="desktop-paste/wave-bump-paste.js" />
     <EmbeddedResource Include="mods\**\*" LogicalName="mods/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

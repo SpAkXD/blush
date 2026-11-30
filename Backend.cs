@@ -18,7 +18,7 @@ static partial class Backend
         : Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } cfgDir ? cfgDir : Path.Combine(Home, ".claude");
     public static readonly string Root = Path.Combine(ClaudeDir, "my-mods", Market);
     static string StatePath => Path.Combine(ClaudeDir, "my-mods", "manager", "state.json");
-    static readonly string[] Builtins = { "pink-composer", "u", "guard", "turn-timer" };
+    static readonly string[] Builtins = { "pink-composer", "u", "guard", "turn-timer", "alerts", "context", "ledger", "workbench" };
     static readonly Regex NameRx = new("^(?!(?:custom|live|manager)$)[a-z][a-z0-9-]{0,40}$");
     static readonly SemaphoreSlim Gate = new(1, 1);
     static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true };
@@ -29,7 +29,8 @@ static partial class Backend
     {
         // Local, instant commands never wait behind a slow install.
         if (cmd is "quick" or "getOptions" or "setOptions" or "applyTheme" or "ackRestart" or "serverAuto" or "servers" or "waveScript"
-            or "terminalGet" or "terminalTheme" or "terminalStatus" or "terminalSpinner")
+            or "terminalGet" or "terminalTheme" or "terminalStatus" or "terminalSpinner"
+            or "features" or "projectThemes" or "getProjectThemes" or "calm" or "pickFolder")
         {
             try
             {
@@ -39,6 +40,11 @@ static partial class Backend
                     "terminalTheme" => TerminalTheme(a),
                     "terminalStatus" => TerminalStatus(a),
                     "terminalSpinner" => TerminalSpinner(a),
+                    "features" => Features(),
+                    "projectThemes" => await ProjectThemes(a),
+                    "getProjectThemes" => GetProjectThemes(),
+                    "calm" => await Calm(a),
+                    "pickFolder" => new JsonObject { ["ok"] = true, ["path"] = PickFolder == null ? null : await PickFolder() },
                     "quick" => Quick(),
                     "getOptions" => GetOptions(),
                     "setOptions" => await SetOptions(Str(a, "name"), a?["options"]),
@@ -88,6 +94,7 @@ static partial class Backend
                 "launchClaude" => LaunchClaude(),
                 "doctor" => await Doctor(Bool(a, "deep")),
                 "repair" => await Repair(),
+                "setFeature" => await SetFeature(a),
                 _ => Fail("Unknown command: " + cmd),
             };
         }
@@ -114,7 +121,7 @@ static partial class Backend
 
     public static bool IsChanging(string cmd) => Changing.Contains(cmd);
 
-    static readonly HashSet<string> Changing = new() { "modAll", "toggle", "install", "uninstall", "installPlugin", "addFolder", "newStatusMod", "removeCustom", "addMarketplace", "serverInstall", "repair" };
+    static readonly HashSet<string> Changing = new() { "modAll", "toggle", "install", "uninstall", "installPlugin", "addFolder", "newStatusMod", "removeCustom", "addMarketplace", "serverInstall", "repair", "setFeature" };
 
     // The install lock shared across copies of the manager, as an exclusive lock file. Windows releases
     // it when the holder's handle closes, including when that process crashes or is killed, so a dead
@@ -353,6 +360,7 @@ static partial class Backend
                     ["id"] = id,
                     ["description"] = p["description"]?.GetValue<string>() ?? "",
                     ["custom"] = src.StartsWith("./custom/"),
+                    ["featureMod"] = FeatureMods.Contains(name),
                     ["installed"] = inst != null,
                     ["enabled"] = inst?["enabled"]?.GetValue<bool>() ?? false,
                     ["version"] = inst?["version"]?.GetValue<string>(),
@@ -494,7 +502,7 @@ static partial class Backend
     {
         var plugins = new JsonArray();
 
-        foreach (var name in Builtins)
+        foreach (var name in Builtins.Where(n => File.Exists(Path.Combine(Root, n, ".claude-plugin", "plugin.json"))))
         {
             var pj = JsonNode.Parse(File.ReadAllText(Path.Combine(Root, name, ".claude-plugin", "plugin.json")))!;
             plugins.Add(new JsonObject { ["name"] = name, ["source"] = "./" + name, ["description"] = pj["description"]?.GetValue<string>() ?? "" });
@@ -562,7 +570,7 @@ static partial class Backend
     {
         var log = new StringBuilder();
         await EnsureMarketplace(log);
-        var names = a?["names"]?.AsArray().Select(n => n!.GetValue<string>()).ToList() ?? Builtins.ToList();
+        var names = a?["names"]?.AsArray().Select(n => n!.GetValue<string>()).ToList() ?? CoreMods.ToList();
         var done = new List<string>();
 
         foreach (var name in names)

@@ -22,7 +22,7 @@ if ($engines.Count -eq 0) {
 $bad = 0
 foreach ($engine in $engines) {
   $version = (& $engine --version 2>&1 | Select-Object -First 1)
-  foreach ($mod in 'pink-composer', 'u', 'guard', 'turn-timer') {
+  foreach ($mod in (Get-ChildItem (Join-Path $root 'mods') -Directory | Where-Object { Test-Path (Join-Path $_.FullName '.claude-plugin\plugin.json') } | ForEach-Object Name)) {
     $out = (& $engine plugin validate (Join-Path $root "mods\$mod") 2>&1) -join "`n"
     if ($LASTEXITCODE -ne 0 -or $out -match 'Validation failed') {
       $bad++

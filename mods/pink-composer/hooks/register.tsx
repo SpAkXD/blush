@@ -142,6 +142,28 @@ const SCENE =
 // What is on screen now: the bundled defaults until a live file says otherwise.
 let cfg: Cfg = CFG
 let theme: ThemeColors = THEME
+// The session's project folder (forward slashes): a project with its own colours wins over the main look.
+let root = ''
+
+const isLook = (t: unknown): t is ThemeColors =>
+  t !== null && typeof t === 'object' && (t as { v?: number }).v === 1 && (t as { inputs?: unknown }).inputs !== undefined
+
+// The look of the project this session runs in (the longest matching folder), if one has its own.
+const projectLook = (projects: unknown): ThemeColors | undefined => {
+  if (!Array.isArray(projects) || root === '') return undefined
+  const here = root.toLowerCase().replace(/\/+$/, '')
+  let best: { len: number; look: ThemeColors } | undefined
+
+  for (const p of projects) {
+    const path = typeof p?.path === 'string' ? p.path.replace(/\\/g, '/').toLowerCase().replace(/\/+$/, '') : ''
+
+    if (path !== '' && (here === path || here.startsWith(path + '/')) && isLook(p.theme) && (best === undefined || path.length > best.len)) {
+      best = { len: path.length, look: p.theme }
+    }
+  }
+
+  return best?.look
+}
 
 const hasScene = () => cfg.animation || cfg.wave.enabled
 
@@ -188,11 +210,12 @@ const applyLive = (live: Record<string, unknown>) => {
     }
   }
 
-  const t = live.theme as (ThemeColors & { v?: number; inputs?: unknown }) | undefined
+  if (isLook(live.theme)) theme = live.theme
 
-  if (t !== null && typeof t === 'object' && t.v === 1 && t.inputs !== undefined) {
-    theme = t
-  }
+  // colour per project (Blush, Theme tab): this folder's own look, when it has one
+  const own = projectLook(live.projects)
+
+  if (own !== undefined) theme = own
 
   // no settings at all (the file was deleted): back to the bundled look
   if (live.cfg === undefined && live.theme === undefined) {
@@ -222,6 +245,12 @@ async function show($: EngineInterface) {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    try {
+      root = (await $.session.root()).replace(/\\/g, '/')
+    } catch {
+      root = (e.cwd ?? '').replace(/\\/g, '/')
+    }
+
     const state = await liveState($)
     const live = await pollLive($, state)
 

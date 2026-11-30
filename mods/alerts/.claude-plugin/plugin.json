@@ -1,0 +1,11 @@
+{
+  "name": "alerts",
+  "version": "1.0.0",
+  "description": "Tells you when Claude needs you: alerts, sounds, a prompt-cache timer, spoken summaries and a focus timer",
+  "author": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "homepage": "https://spakxd.github.io/blush/",
+  "icon": ".claude-plugin/icon.png"
+}

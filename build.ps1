@@ -12,6 +12,11 @@ node mods/guard/tests/rules.test.mjs
 if ($LASTEXITCODE -ne 0) { throw 'guard tests failed' }
 node mods/guard/tests/fuzz.test.mjs
 if ($LASTEXITCODE -ne 0) { throw 'the guard crashed on a fuzzed command' }
+# every other mod's own tests (tests/*.test.mjs; the guard's two run above)
+foreach ($t in Get-ChildItem mods\*\tests\*.test.mjs | Where-Object { $_.Name -notin 'rules.test.mjs', 'fuzz.test.mjs' }) {
+  node $t.FullName
+  if ($LASTEXITCODE -ne 0) { throw "tests failed: $($t.FullName)" }
+}
 node tools/check-rules.mjs
 if ($LASTEXITCODE -ne 0) { throw 'guard rule lists are out of step' }
 node tools/check-versions.mjs

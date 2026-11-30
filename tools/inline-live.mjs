@@ -19,14 +19,27 @@ const src = readFileSync(new URL('./live.ts', import.meta.url), 'utf8')
 const block = `${START}\nimport type { EngineInterface as LiveEngine } from 'claude-code'\n\n${src}\n${END}\n`
 let changed = 0
 
-for (const [mod, file] of [
-  ['pink-composer', 'register.tsx'],
-  ['u', 'register.ts'],
-  ['guard', 'register.ts'],
-  ['turn-timer', 'register.ts'],
-]) {
+// every mod whose hooks module asks for the reader (its import line) or already holds it
+import { readdirSync } from 'node:fs'
+
+const targets = []
+
+for (const mod of readdirSync(new URL('../mods/', import.meta.url))) {
+  for (const file of ['register.ts', 'register.tsx']) {
+    const p = new URL(`../mods/${mod}/hooks/${file}`, import.meta.url)
+
+    if (!existsSync(p)) continue
+    const t = readFileSync(p, 'utf8')
+
+    if (t.includes(START) || IMPORT.test(t)) targets.push([mod, file])
+  }
+}
+
+for (const [mod, file] of targets) {
   const path = new URL(`../mods/${mod}/hooks/${file}`, import.meta.url)
   const text = readFileSync(path, 'utf8')
+  // the block takes the file's own line endings, so an unchanged reader leaves the file untouched
+  const own = text.includes('\r\n') ? block.replace(/\r?\n/g, '\r\n') : block
   let next
 
   if (text.includes(START)) {
@@ -34,9 +47,9 @@ for (const [mod, file] of [
     const b = text.indexOf(END, a)
 
     if (b < 0) throw new Error(`${mod}: the live reader block has no end marker`)
-    next = text.slice(0, a) + block + text.slice(b + END.length).replace(/^\r?\n/, '')
+    next = text.slice(0, a) + own + text.slice(b + END.length).replace(/^\r?\n/, '')
   } else if (IMPORT.test(text)) {
-    next = text.replace(IMPORT, block)
+    next = text.replace(IMPORT, own)
   } else {
     throw new Error(`${mod}: neither the live reader block nor its import was found in ${file}`)
   }

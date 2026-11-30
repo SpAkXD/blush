@@ -403,6 +403,13 @@ static partial class Backend
                 }
 
                 clean["extra"] = extra;
+
+                // the extras are saved by SetFeature; a save of the main settings keeps them
+                if (ReadLiveFile("guard")?["features"] is JsonObject keep)
+                {
+                    clean["features"] = keep.DeepClone();
+                }
+
                 break;
 
             default:
@@ -445,13 +452,15 @@ static partial class Backend
 
     // ---------- theme: applied live ----------
 
-    static async Task<JsonNode> ApplyTheme(JsonNode input)
+    // Runs the colour check (tools/derive.mjs) on {accent, bg, panel, ...}: the finished theme and
+    // settings, adjusted when the picks would be hard to read, or the reason it failed.
+    static async Task<(JsonNode? Res, JsonNode? Error)> DeriveTheme(JsonNode input)
     {
         var node = FindExe("node");
 
         if (node == null)
         {
-            return Fail("Node.js is needed to check theme colors. Install it from nodejs.org.");
+            return (null, Fail("Node.js is needed to check theme colors. Install it from nodejs.org."));
         }
 
         if (!Directory.Exists(Path.Combine(Root, "pink-composer", "hooks")))
@@ -506,20 +515,59 @@ static partial class Backend
         }
         catch
         {
-            return Fail("Color check failed to run.", outp);
+            return (null, Fail("Color check failed to run.", outp));
         }
 
         if (res?["ok"]?.GetValue<bool>() != true)
         {
-            return Fail(res?["error"]?.GetValue<string>() ?? "Theme rejected.", outp);
+            return (null, Fail(res?["error"]?.GetValue<string>() ?? "Theme rejected.", outp));
         }
 
-        WriteLive("pink-composer", new JsonObject
+        return (res, null);
+    }
+
+    // The theme mod's live file, written whole: the global look plus any per-project looks.
+    static void WriteThemeLive(JsonNode cfg, JsonNode theme, JsonArray? projects)
+    {
+        if (projects == null)
+        {
+            try
+            {
+                var file = Path.Combine(LiveDir, "pink-composer.json");
+
+                if (File.Exists(file) && JsonNode.Parse(File.ReadAllText(file))?["projects"] is JsonArray kept)
+                {
+                    projects = (JsonArray)kept.DeepClone();
+                }
+            }
+            catch (Exception ex) { Note(ex); }
+        }
+
+        var live = new JsonObject
         {
             ["rev"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            ["cfg"] = res["cfg"]!.DeepClone(),
-            ["theme"] = res["theme"]!.DeepClone(),
-        });
+            ["cfg"] = cfg.DeepClone(),
+            ["theme"] = theme.DeepClone(),
+        };
+
+        if (projects is { Count: > 0 })
+        {
+            live["projects"] = projects;
+        }
+
+        WriteLive("pink-composer", live);
+    }
+
+    static async Task<JsonNode> ApplyTheme(JsonNode input)
+    {
+        var (res, error) = await DeriveTheme(input);
+
+        if (res == null)
+        {
+            return error!;
+        }
+
+        WriteThemeLive(res["cfg"]!, res["theme"]!, null);
 
         // colours that couldn't work as picked come back adjusted: save and show what was really applied
         var applied = input.DeepClone().AsObject();
@@ -581,6 +629,7 @@ static partial class Backend
                 ["name"] = p["name"]!.GetValue<string>(),
                 ["description"] = p["description"]?.GetValue<string>() ?? "",
                 ["custom"] = src.StartsWith("./custom/"),
+                ["featureMod"] = FeatureMods.Contains(p["name"]!.GetValue<string>()),
                 ["bundled"] = BundledVersion(src),
                 ["restart"] = RestartPending(p["name"]!.GetValue<string>()),
             });
@@ -604,6 +653,8 @@ static partial class Backend
             ["theme"] = st["theme"]?.DeepClone(),
             ["options"] = GetOptions()["options"]?.DeepClone(),
             ["restartAny"] = AnyRestartPending(),
+            ["calm"] = st["calm"] is JsonObject,
+            ["projects"] = st["projects"]?.DeepClone() ?? new JsonArray(),
             ["servers"] = ServerList(),
             ["root"] = Root,
         };

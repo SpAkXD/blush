@@ -133,10 +133,22 @@ async function pollLive($: LiveEngine, state: LiveState): Promise<Live | undefin
 // ----- end of the live settings reader -----
 import { check, checkExtra, compileExtra, guardFileChange, KEYS, SELF_WHY, touchesGuard } from './rules.js'
 import type { Extra } from './rules.js'
+import { branchCommand, changeOf, globList, insideFence, isSecretPath, overBudget, resolveFence, secretCommand, wastefulPath } from './extras.js'
 
 let enabled = true
 let disabled = new Set<string>()
 let extra: Extra[] = []
+
+// The optional extras (Blush: Guard extras), each off until switched on.
+type Feature = Record<string, unknown>
+let features: Record<string, Feature> = {}
+let fence: string | undefined
+let isFenceRegistered = false
+let turn = { files: new Set<string>(), lines: 0 }
+
+const isOn = (id: string) => features[id]?.on === true
+const num = (id: string, key: string, d: number) => (typeof features[id]?.[key] === 'number' ? (features[id][key] as number) : d)
+const str = (id: string, key: string, d: string) => (typeof features[id]?.[key] === 'string' ? (features[id][key] as string) : d)
 
 const applyLive = (live: Record<string, unknown>) => {
   enabled = live.enabled !== false
@@ -144,6 +156,9 @@ const applyLive = (live: Record<string, unknown>) => {
 
   disabled = new Set(KEYS.filter(k => rules[k] === false))
   extra = compileExtra(live.extra)
+  features = live.features !== null && typeof live.features === 'object' ? (live.features as Record<string, Feature>) : {}
+
+  if (!isOn('fence')) fence = undefined
 }
 
 // cwd: the folder the session's shell is in, so relative targets are judged where they really are
@@ -160,6 +175,101 @@ const verdict = (command: string, powershell: boolean, cwd: string | undefined) 
 
 function deny($: EngineInterface, why: string) {
   return { deny: `${$.plugin.name}: blocked (${why}). Ask the user to run it themselves if it is really intended.` }
+}
+
+// The branch the session's repository is on, or undefined (not a repo, detached, git missing).
+async function currentBranch($: EngineInterface): Promise<string | undefined> {
+  try {
+    const r = await $.process.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], { timeoutMs: 5000 })
+    const b = r.stdout.trim()
+
+    return r.exitCode === 0 && b !== '' && b !== 'HEAD' ? b : undefined
+  } catch {
+    return undefined
+  }
+}
+
+// A file's line count, or undefined when it can't be read. Huge files count as huge without reading.
+async function linesOf($: EngineInterface, path: string): Promise<number | undefined> {
+  try {
+    const size = (await $.fs.stat(path)).size
+
+    if (typeof size === 'number' && size > 4 * 1024 * 1024) return Number.MAX_SAFE_INTEGER
+    const text = await $.fs.read(path)
+
+    return typeof text === 'string' ? text.split('\n').length : undefined
+  } catch {
+    return undefined
+  }
+}
+
+// Registers /fence once the scope fence is switched on.
+async function registerFence($: EngineInterface) {
+  if (isFenceRegistered || !isOn('fence')) return
+  isFenceRegistered = true
+
+  try {
+    await $.command.register({ name: 'fence', description: "Keep Claude's edits inside one folder (Blush guard)", argumentHint: '<folder> | off' })
+  } catch {
+    isFenceRegistered = false
+  }
+}
+
+// Why the extras block this call, or undefined. Only switched-on extras are asked.
+async function extrasVerdict($: EngineInterface, tool: string, input: Record<string, unknown>): Promise<string | undefined> {
+  const path = typeof input.file_path === 'string' ? input.file_path : typeof input.notebook_path === 'string' ? input.notebook_path : undefined
+  const command = typeof input.command === 'string' ? input.command : undefined
+
+  if (isOn('secrets')) {
+    const more = globList(str('secrets', 'paths', ''))
+
+    if ((tool === 'Read' || tool === 'NotebookRead') && path !== undefined && isSecretPath(path, more)) return `${path} holds secrets (secrets guard)`
+    if (tool === 'Grep') {
+      const target = [input.path, input.glob].filter(x => typeof x === 'string') as string[]
+
+      if (target.some(t => isSecretPath(t, more))) return 'searches files that hold secrets (secrets guard)'
+    }
+
+    if (command !== undefined) {
+      const why = secretCommand(command, more)
+
+      if (why !== undefined) return why + ' (secrets guard)'
+    }
+  }
+
+  if (isOn('branch') && command !== undefined && /\bgit\b[^;&|]*\b(commit|push)\b/.test(command)) {
+    const why = branchCommand(command, await currentBranch($), globList(str('branch', 'branches', 'main, master, release*')))
+
+    if (why !== undefined) return why + ' (branch guard)'
+  }
+
+  if (isOn('tokenWaste') && tool === 'Read' && path !== undefined && input.offset === undefined && input.limit === undefined) {
+    const waste = wastefulPath(path)
+
+    if (waste !== undefined) return `${waste}; read a part of it (offset and limit) or search it with Grep instead (token-waste guard)`
+    const lines = await linesOf($, path)
+    const max = num('tokenWaste', 'maxLines', 2000)
+
+    if (lines !== undefined && lines > max)
+      return `${path} is ${lines === Number.MAX_SAFE_INTEGER ? 'very large' : lines + ' lines'}; read it in parts (offset and limit, up to ${max} lines) or search it with Grep (token-waste guard)`
+  }
+
+  const change = changeOf(tool, input)
+
+  if (change !== undefined && typeof change.file === 'string') {
+    if (isOn('fence') && fence !== undefined && !insideFence(change.file, fence))
+      return `${change.file} is outside the scope fence (${fence}); only edit files inside it, or ask the user to lift it with /fence off`
+
+    if (isOn('diffBudget')) {
+      const why = overBudget(turn, change, { files: num('diffBudget', 'files', 10), lines: num('diffBudget', 'lines', 500) })
+
+      if (why !== undefined) return `${why}. Stop here, tell the user what is left, and ask whether to go on: their next message starts a new budget (diff budget)`
+      turn.files.add(change.file.replace(/\\/g, '/').toLowerCase())
+      turn.lines += change.lines
+    }
+  }
+
+  return undefined
 }
 
 function failClosed($: EngineInterface) {
@@ -198,11 +308,48 @@ export const register: Register = on => {
     $.clock.every(2000, async () => {
       const changed = await pollLive($, state)
 
-      if (changed !== undefined) applyLive(changed)
+      if (changed !== undefined) {
+        applyLive(changed)
+        await registerFence($)
+      }
     })
+
+    await registerFence($)
 
     return next(e)
   })
+
+  // A new message from the person starts a new diff budget.
+  on('prompt.submit', ($, e, next) => {
+    turn = { files: new Set<string>(), lines: 0 }
+
+    return next(e)
+  })
+
+  // /fence <folder> | off | (nothing: what is fenced now)
+  on('command.run', { command: 'fence' }, async ($, e) => {
+    if (!isOn('fence')) return { text: 'The scope fence is off. Turn it on in Blush (Mods, guard, Guard extras).' }
+    const arg = e.args.trim()
+
+    if (arg === '') return { text: fence === undefined ? "No fence. /fence <folder> keeps Claude's edits inside that folder." : `Claude can only edit files inside ${fence}. /fence off lifts it.` }
+    if (arg === 'off') {
+      fence = undefined
+
+      return { text: 'Fence lifted: Claude can edit files anywhere again.' }
+    }
+
+    fence = resolveFence(arg, await $.session.root())
+
+    return { text: `Claude can now only edit files inside ${fence}. /fence off lifts it.` }
+  })
+
+  // The optional extras. They fail open: a broken extra never blocks work the main guard allows.
+  on('tool.call', async ($, e, next) => {
+    if (!enabled || Object.keys(features).length === 0) return next(e)
+    const why = await extrasVerdict($, String(e.tool), e as unknown as Record<string, unknown>)
+
+    return why === undefined ? next(e) : deny($, why)
+  }).catch(($, e, next) => next(e))
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     const why = verdict(e.command, false, await sessionCwd($))
