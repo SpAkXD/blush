@@ -18,6 +18,11 @@ dotnet publish -c Release -r win-x64 --self-contained false `
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
 
 Remove-Item dist\*.xml -ErrorAction SilentlyContinue
+
+# The terminal version shares the backend: make sure it still builds.
+dotnet build terminal\BlushTerm.csproj -c Release -v q -o terminal\bin\check
+if ($LASTEXITCODE -ne 0) { throw 'the terminal version (blush-term) failed to build' }
+Remove-Item terminal\bin, terminal\obj -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item dist\Blush.exe .\Blush.exe -Force
 Remove-Item dist, bin, obj -Recurse -Force -ErrorAction SilentlyContinue
 "Built Blush.exe ($([math]::Round((Get-Item .\Blush.exe).Length / 1KB)) KB)"

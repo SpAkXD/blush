@@ -545,6 +545,7 @@ static partial class Backend
             WriteState(st);
         }
 
+        FollowTerminal(applied);
         TriggerSync();
 
         return new JsonObject

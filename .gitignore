@@ -6,3 +6,4 @@ release/
 *.tmp
 manager-state.json
 __pycache__/
+terminal/dist*/

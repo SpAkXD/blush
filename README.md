@@ -59,9 +59,39 @@ From then on, use the **Theme** tab to change the look; running sessions follow 
 
 `Blush-small.exe` in the release is the same app at 2 MB. It needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
 
+## Terminal version: `blush-term`
+
+Everything Blush does, from a terminal, with arrow-key menus. It also works over SSH and on Linux.
+
+1. Download `blush-term-windows-x64.exe`, `blush-term-linux-x64` or `blush-term-linux-arm64` from the [latest release](https://github.com/SpAkXD/blush/releases/latest) and rename it to `blush-term` (on Linux, `chmod +x blush-term`).
+2. Run `blush-term` for the menus, or use one-line commands:
+
+```text
+blush-term                        open the menus (arrow keys and Enter)
+blush-term install                install every bundled mod
+blush-term status                 your mods, versions and theme
+blush-term on guard               turn a mod on (or: off)
+blush-term theme Mint             desktop theme preset (Pink, Lavender, Mint, Sky, Amber, Mono)
+blush-term theme accent=#e0338a shapes=on wave=off
+blush-term terminal follow        colour terminal Claude Code with your Blush colours
+blush-term terminal statusline on add the Blush status line to terminal Claude Code
+blush-term doctor --deep          check everything
+blush-term help                   all commands
+```
+
+### Customise Claude Code in the terminal
+
+Terminal Claude Code can't draw backgrounds or animations (your terminal app owns the background), but Blush sets the three things it does read, through Claude Code's official settings:
+
+- **Colours**: a "Blush" theme file in `~/.claude/themes/` that tints Claude's colour, the prompt border, suggestions, highlights and your message background. Pick a preset, your own colours, or **follow** your desktop theme so both always match. Open sessions update by themselves.
+- **Status line**: one line under the prompt with the model, folder, git branch, context use and your 5-hour and weekly usage, coloured by how full they are, in your accent colour.
+- **Spinner**: fun spinner words (Blushing, Sparkling, Doodling…), tips on or off, and reduced motion.
+
+Switching any of them off puts back exactly what you had before (your own status line included).
+
 ## Is it safe?
 
-Blush only uses Claude Code's official mod (plugin) system. It never edits or patches the Claude app's own files, never opens debug ports and never changes your permission settings. Everything it installs lives in `~/.claude/my-mods` and can be removed with one command (see below).
+Blush only uses Claude Code's official mod (plugin) system and documented settings. It never edits or patches the Claude app's own files, never opens debug ports and never changes your permission settings. Everything it installs lives in `~/.claude/my-mods` and can be removed with one command (see below).
 
 The guard is a seatbelt, not a sandbox: it stops common accidents, but a program Claude writes and runs can still do anything you can. Read [what it covers](docs/TECHNICAL.md#the-guard-what-it-covers).
 
@@ -88,7 +118,7 @@ Requires the .NET 8 SDK and Node.js.
 
 ```powershell
 ./build.ps1      # runs all tests, then builds Blush.exe (needs .NET 8 runtime)
-./release.ps1    # also builds the standalone release files into release/
+./release.ps1    # also builds the standalone release files (window app and blush-term) into release/
 python tools/make-logo.py   # redraws the logo (needs Pillow)
 ```
 

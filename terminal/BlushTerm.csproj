@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The terminal version: the same backend as the window (../Backend.cs and friends), driven from a console UI. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>blush-term</AssemblyName>
+    <RootNamespace>ClaudeModManager</RootNamespace>
+    <ApplicationIcon>..\app.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.49.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Backend.cs;..\Live.cs;..\Doctor.cs;..\Channel.cs;..\TerminalLook.cs" />
+    <EmbeddedResource Include="..\tools\derive.mjs" LogicalName="tools/derive.mjs" />
+    <EmbeddedResource Include="..\desktop-paste\wave-bump-paste.js" LogicalName="desktop-paste/wave-bump-paste.js" />
+    <EmbeddedResource Include="..\mods\**\*" LogicalName="mods/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

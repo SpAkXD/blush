@@ -18,6 +18,13 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
   </ItemGroup>
 
+  <!-- the terminal version is its own project -->
+  <ItemGroup>
+    <Compile Remove="terminal\**" />
+    <None Remove="terminal\**" />
+    <EmbeddedResource Remove="terminal\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="ui\**\*" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="tools\derive.mjs" LogicalName="tools/derive.mjs" />

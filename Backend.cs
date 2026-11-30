@@ -28,12 +28,17 @@ static partial class Backend
     public static async Task<JsonNode> Handle(string cmd, JsonNode? a)
     {
         // Local, instant commands never wait behind a slow install.
-        if (cmd is "quick" or "getOptions" or "setOptions" or "applyTheme" or "ackRestart" or "serverAuto" or "servers" or "waveScript")
+        if (cmd is "quick" or "getOptions" or "setOptions" or "applyTheme" or "ackRestart" or "serverAuto" or "servers" or "waveScript"
+            or "terminalGet" or "terminalTheme" or "terminalStatus" or "terminalSpinner")
         {
             try
             {
                 return cmd switch
                 {
+                    "terminalGet" => TerminalGet(),
+                    "terminalTheme" => TerminalTheme(a),
+                    "terminalStatus" => TerminalStatus(a),
+                    "terminalSpinner" => TerminalSpinner(a),
                     "quick" => Quick(),
                     "getOptions" => GetOptions(),
                     "setOptions" => await SetOptions(Str(a, "name"), a?["options"]),
@@ -181,7 +186,8 @@ static partial class Backend
         var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
         var extra = new[] { Path.Combine(Home, ".local", "bin"), @"C:\Program Files\nodejs" };
 
-        foreach (var ext in new[] { ".exe", ".cmd" })
+        // Linux and macOS programs have no extension (the terminal version runs there too).
+        foreach (var ext in OperatingSystem.IsWindows() ? new[] { ".exe", ".cmd" } : new[] { "" })
         {
             foreach (var d in dirs.Concat(extra))
             {
