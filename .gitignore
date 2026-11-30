@@ -7,3 +7,4 @@ release/
 manager-state.json
 __pycache__/
 terminal/dist*/
+launch-posts.md
