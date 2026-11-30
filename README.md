@@ -1,0 +1,99 @@
+<p align="center">
+  <img src="assets/logo.png" width="120" alt="Blush logo">
+</p>
+
+<h1 align="center">Blush</h1>
+
+<p align="center">
+  <b>Themes, animations and handy mods for Claude Code and the Claude desktop app.</b><br>
+  Pick your colours, add a floating animated background, see your usage limits at a glance,<br>
+  and stop dangerous shell commands before they run. Changes show up in about 2 seconds.
+</p>
+
+<p align="center">
+  <a href="https://github.com/SpAkXD/blush/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="https://spakxd.github.io/blush/">Website</a> ·
+  <a href="docs/TECHNICAL.md">How it works</a>
+</p>
+
+<p align="center">
+  <img src="assets/screenshot-theme.png" width="720" alt="The Theme tab in Blush">
+</p>
+
+## What you get
+
+| Mod | What it does |
+| --- | --- |
+| **pink-composer** | Your own colour theme (6 presets or any colours you like) and a soft animated background with floating shapes and an edge wave. Colours that would make text hard to read are adjusted to the closest readable ones automatically. |
+| **u** | Shows your 5-hour and weekly usage percentages under the typing bar, with the time until they reset. |
+| **guard** | Blocks dangerous shell commands before Claude runs them: `rm -rf` on your home or system folders, force pushes, `git reset --hard`, disk wipes and more. You can add your own patterns. |
+| **turn-timer** | Pops up a note when Claude has been working on one turn for more than two minutes. |
+
+And the app itself:
+
+- **Live settings**: change a colour or option and every running session updates in about 2 seconds, no restart.
+- **Health check and Repair**: one click checks every step (engine, mod files, settings, a real test session) and fixes what's wrong.
+- **Servers**: use Claude Code over SSH? Blush installs the mods on your servers and keeps their settings in sync.
+- **Browse**: find and install plugins from the marketplaces you have added.
+- **Add your own**: install a mod from a folder, or make a simple text line that shows under the typing bar.
+
+<p align="center">
+  <img src="assets/screenshot-mods.png" width="720" alt="The Mods tab in Blush">
+</p>
+
+## Install
+
+1. Download **`Blush.exe`** from the [latest release](https://github.com/SpAkXD/blush/releases/latest). It's one file and doesn't need installing.
+2. Run it. Windows SmartScreen may warn you because the app isn't signed: click **More info**, then **Run anyway**.
+3. Click **Mod this client**.
+4. Start a new Claude Code session (in the desktop app or the terminal). Your mods are on.
+
+From then on, use the **Theme** tab to change the look; running sessions follow within about 2 seconds.
+
+### You need
+
+- Windows 10 or 11.
+- The [Claude desktop app](https://claude.ai/download) (Blush uses its built-in Claude Code) or [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) on your PATH.
+- [Node.js](https://nodejs.org) if you want to change theme colours (it checks that text stays readable). Everything else works without it.
+- WebView2, which comes with Windows 11 and current Windows 10.
+
+`Blush-small.exe` in the release is the same app at 2 MB. It needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+## Is it safe?
+
+Blush only uses Claude Code's official mod (plugin) system. It never edits or patches the Claude app's own files, never opens debug ports and never changes your permission settings. Everything it installs lives in `~/.claude/my-mods` and can be removed with one command (see below).
+
+The guard is a seatbelt, not a sandbox: it stops common accidents, but a program Claude writes and runs can still do anything you can. Read [what it covers](docs/TECHNICAL.md#the-guard-what-it-covers).
+
+## Extras
+
+- **Sidebar wave for claude.ai**: a browser extension that makes the chat list ripple around your cursor. See [`wave-bump-extension/`](wave-bump-extension/README.md).
+- **Sidebar wave for the desktop app**: a script you paste into the app's Developer Tools console (Theme tab, **Copy script**). It lasts until the app restarts. See [`desktop-paste/`](desktop-paste/README.md).
+
+## Make your own mods
+
+Mods are ordinary Claude Code plugins. Look at the ones in [`mods/`](mods) for working examples of themes, status lines, toasts and tool-call hooks. Then add yours with the **Add your own** tab, or ask Claude Code to "make a mod" and it will walk you through it.
+
+Pull requests with new mods or presets are welcome.
+
+## Uninstall
+
+- Turn single mods off on the Mods tab, or run `claude plugin uninstall <name>@pinkmods --scope user`.
+- Remove everything: `claude plugin marketplace remove pinkmods`, then delete `~/.claude/my-mods`.
+- Reset all settings to defaults: delete `~/.claude/my-mods/live`.
+
+## Build from source
+
+Requires the .NET 8 SDK and Node.js.
+
+```powershell
+./build.ps1      # runs all tests, then builds Blush.exe (needs .NET 8 runtime)
+./release.ps1    # also builds the standalone release files into release/
+python tools/make-logo.py   # redraws the logo (needs Pillow)
+```
+
+The build runs the guard's tests (over 600 cases plus a 48,000-command crash test) and refuses to build when a mod changed without a version bump.
+
+## License
+
+[MIT](LICENSE). Blush is a fan project and is not made by, affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.

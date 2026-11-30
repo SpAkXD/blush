@@ -1,0 +1,18 @@
+{
+  "guard": {
+    "hash": "e6f459c75db95c05",
+    "version": "2.29.0"
+  },
+  "pink-composer": {
+    "hash": "ae6b47347f6f2afc",
+    "version": "2.4.2"
+  },
+  "turn-timer": {
+    "hash": "af0cd6da23e9e9b0",
+    "version": "2.4.1"
+  },
+  "u": {
+    "hash": "25006d073737776b",
+    "version": "2.4.1"
+  }
+}

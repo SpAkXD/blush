@@ -1,0 +1,54 @@
+/* Pink Wave Bump v3: only rows near the cursor are styled; everything else costs nothing. */
+
+.wb-row {
+  transform-origin: left center;
+}
+
+.wb-row.wb-live {
+  position: relative;
+  isolation: isolate;
+  will-change: transform;
+  color: color-mix(in srgb, currentcolor calc((1 - var(--wb-p, 0)) * 100%), #ff94c8);
+  text-shadow: 0 0 12px rgba(255, 61, 154, calc(0.28 * var(--wb-p, 0)));
+}
+
+/* Soft pink aura, drawn only while a row is moving. */
+.wb-row.wb-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--wb-p, 0) * var(--wb-aura, 0.5775));
+  background: linear-gradient(
+    90deg,
+    rgba(255, 46, 147, 0.14) 0%,
+    rgba(255, 110, 199, 0.06) 45%,
+    rgba(255, 110, 199, 0.01) 82%,
+    transparent 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 61, 154, 0.34),
+    inset 1px 0 0 rgba(255, 117, 181, 0.32);
+}
+
+html[data-wave-bump-side="left"] .wb-row.wb-live::before {
+  background: linear-gradient(
+    270deg,
+    rgba(255, 46, 147, 0.14) 0%,
+    rgba(255, 110, 199, 0.06) 45%,
+    rgba(255, 110, 199, 0.01) 82%,
+    transparent 100%
+  );
+}
+
+#wb-wave {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+  display: none;
+  will-change: transform;
+}

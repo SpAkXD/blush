@@ -1,0 +1,2084 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blush</title>
+    <style>
+      :root {
+        --bg: #140910;
+        --side: #1b0d15;
+        --card: #26121e;
+        --card2: #2f1726;
+        --line: #43233a;
+        --text: #fff0f7;
+        --mut: #d9a3bf;
+        --dim: #a2748d;
+        --acc: #e0338a;
+        --acc2: #f06aae;
+        --ok: #4cc38a;
+        --warn: #e0a13a;
+        --bad: #ef5b6b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.5 'Segoe UI',
+          system-ui,
+          sans-serif;
+        overflow: hidden;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 500;
+        margin: 0;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--acc2);
+        outline-offset: 2px;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        height: 100%;
+      }
+      .side {
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        padding: 20px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-height: 0;
+        overflow: auto;
+      }
+      .brand {
+        font-family: Georgia, serif;
+        font-size: 19px;
+        padding: 0 10px 18px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .logo {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        flex: none;
+      }
+      .nav {
+        background: none;
+        border: 0;
+        text-align: left;
+        padding: 9px 12px;
+        border-radius: 10px;
+        color: var(--mut);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nav:hover {
+        background: var(--card);
+      }
+      .nav.on {
+        background: var(--card2);
+        color: var(--text);
+      }
+      .sp {
+        flex: 1;
+      }
+      .main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 28px 4px;
+        flex-wrap: wrap;
+        flex: none;
+      }
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 2px 11px;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dim);
+      }
+      .dot.ok {
+        background: var(--ok);
+      }
+      .dot.warn {
+        background: var(--warn);
+      }
+      .dot.bad {
+        background: var(--bad);
+      }
+      .banner {
+        display: none;
+        margin: 8px 28px 0;
+        background: #3b2a12;
+        border: 1px solid #6b4a1a;
+        border-radius: 12px;
+        padding: 9px 14px;
+        color: #ffd9a0;
+        align-items: center;
+        gap: 12px;
+        flex: none;
+      }
+      .banner.on {
+        display: flex;
+      }
+      .banner span {
+        flex: 1;
+      }
+      .page {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 14px 28px 24px;
+        display: none;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+      .page.on {
+        display: block;
+      }
+      .hero {
+        background: linear-gradient(135deg, #3a1630, #26121e);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 16px;
+      }
+      .hero h2 {
+        font-size: 21px;
+      }
+      .hero p {
+        margin: 4px 0 0;
+        color: var(--mut);
+      }
+      .btn {
+        background: var(--card2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 7px 13px;
+      }
+      .btn:hover {
+        border-color: var(--acc);
+      }
+      .btn.pri {
+        background: var(--acc);
+        border-color: var(--acc);
+        color: #fff;
+        font-weight: 600;
+      }
+      .btn.pri:hover {
+        background: var(--acc2);
+      }
+      .btn.big {
+        padding: 11px 22px;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      .btn.sm {
+        padding: 3px 10px;
+        font-size: 12px;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .item {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 13px 16px;
+      }
+      .item .head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .item .meta {
+        flex: 1;
+        min-width: 0;
+      }
+      .item .name {
+        font-weight: 600;
+      }
+      .item .desc {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .tag {
+        font-size: 11px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 1px 6px;
+        color: var(--dim);
+        margin-left: 6px;
+        font-weight: 400;
+      }
+      .bang {
+        display: inline-grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--warn);
+        color: #2a1a00;
+        font-weight: 700;
+        font-size: 12px;
+        margin-left: 8px;
+        cursor: help;
+      }
+      .sw {
+        width: 42px;
+        height: 24px;
+        border-radius: 999px;
+        background: #3a2232;
+        border: 1px solid var(--line);
+        position: relative;
+        cursor: pointer;
+        flex: none;
+      }
+      .sw::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--mut);
+        transition: 0.15s;
+      }
+      .sw.on {
+        background: var(--acc);
+        border-color: var(--acc);
+      }
+      .sw.on::after {
+        left: 20px;
+        background: #fff;
+      }
+      .opts {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .opts > .oin {
+        overflow: hidden;
+        min-height: 0;
+      }
+      .opts > .oin > :first-child {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .opts.on {
+        grid-template-rows: 1fr;
+      }
+      .row {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+      }
+      .card h3 {
+        font-size: 17px;
+        margin-bottom: 10px;
+      }
+      label.f {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        color: var(--mut);
+        font-size: 12px;
+      }
+      input[type='text'],
+      input[type='search'],
+      input[type='number'],
+      select {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 11px;
+        color: var(--text);
+        font: inherit;
+        min-width: 150px;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--acc);
+      }
+      input[type='color'] {
+        width: 54px;
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        padding: 2px;
+        cursor: pointer;
+      }
+      input[type='range'] {
+        accent-color: var(--acc);
+        width: 170px;
+      }
+      .chk {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text);
+      }
+      .chk input {
+        accent-color: var(--acc);
+      }
+      .presets {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .pre {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 6px 12px;
+        background: var(--card2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pre.on {
+        border-color: var(--acc);
+      }
+      .pre i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: block;
+      }
+      .prev {
+        border-radius: 14px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        position: relative;
+        overflow: hidden;
+        min-height: 130px;
+      }
+      .bar {
+        border-radius: 14px;
+        padding: 12px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 50px;
+        font-size: 13px;
+      }
+      .prev .msg {
+        position: absolute;
+        top: 16px;
+        left: 18px;
+        right: 18px;
+        font-size: 13px;
+        opacity: 0.9;
+      }
+      .hint {
+        color: var(--dim);
+        font-size: 12px;
+        margin-top: 8px;
+      }
+      .live {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .live b {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+        background: var(--side);
+        padding: 8px 28px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        flex: none;
+      }
+      .foot .m {
+        flex: 1;
+        color: var(--mut);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .foot .m.bad {
+        color: var(--bad);
+      }
+      .foot .m.ok {
+        color: var(--ok);
+      }
+      .spin {
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--line);
+        border-top-color: var(--acc);
+        border-radius: 50%;
+        animation: r 0.7s linear infinite;
+        display: none;
+      }
+      .busy .spin {
+        display: block;
+      }
+      @keyframes r {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      pre.log {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        max-height: 150px;
+        overflow: auto;
+        font:
+          12px Consolas,
+          monospace;
+        color: var(--mut);
+        white-space: pre-wrap;
+        margin: 0 28px 10px;
+        display: none;
+        flex: none;
+        user-select: text;
+      }
+      .empty {
+        color: var(--dim);
+        padding: 20px;
+        text-align: center;
+      }
+      .srv {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .srv .meta {
+        flex: 1;
+        min-width: 160px;
+      }
+      .pill {
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .pill.ok {
+        color: var(--ok);
+      }
+      .pill.bad {
+        color: var(--bad);
+      }
+      .nav {
+        position: relative;
+      }
+      .nav .dot {
+        margin-left: auto;
+      }
+      .nav.on::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 8px;
+        bottom: 8px;
+        width: 3px;
+        border-radius: 3px;
+        background: var(--acc);
+      }
+      .checks .ck {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .checks .ck .dot {
+        width: 10px;
+        height: 10px;
+        flex: none;
+      }
+      .dot.info {
+        background: var(--dim);
+      }
+      .skel {
+        height: 62px;
+        border-radius: 14px;
+        background: linear-gradient(90deg, var(--card) 0%, var(--card2) 50%, var(--card) 100%);
+        background-size: 200% 100%;
+        animation: sh 1.2s linear infinite;
+      }
+      @keyframes sh {
+        to {
+          background-position: -200% 0;
+        }
+      }
+      .steps {
+        margin: 8px 0 12px;
+        padding-left: 20px;
+        color: var(--mut);
+      }
+      .steps li {
+        margin: 2px 0;
+      }
+      kbd {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 0 5px;
+        font:
+          12px Consolas,
+          monospace;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .page.on {
+          animation: pin 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @keyframes pin {
+          from {
+            opacity: 0;
+            transform: translateY(8px);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+        .enter > .item {
+          animation: rise 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+          animation-delay: calc(var(--i, 0) * 40ms);
+        }
+        @keyframes rise {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+        .btn,
+        .nav,
+        .pre,
+        .item,
+        .chip,
+        .sw {
+          transition:
+            background-color 0.18s,
+            border-color 0.18s,
+            color 0.18s,
+            transform 0.15s,
+            box-shadow 0.25s;
+        }
+        .sw::after {
+          transition:
+            left 0.28s cubic-bezier(0.3, 1.5, 0.5, 1),
+            background 0.2s,
+            width 0.18s;
+        }
+        .sw:active::after {
+          width: 22px;
+        }
+        .btn:active,
+        .pre:active,
+        .nav:active {
+          transform: scale(0.96);
+        }
+        .item:hover {
+          box-shadow: 0 10px 30px -18px var(--acc);
+          border-color: #5b2c4c;
+        }
+        .banner.on {
+          animation: drop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @keyframes drop {
+          from {
+            opacity: 0;
+            transform: translateY(-8px);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+        .foot .m.flash {
+          animation: fl 0.4s ease;
+        }
+        @keyframes fl {
+          from {
+            opacity: 0.2;
+            transform: translateX(-6px);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+        .dot.bad {
+          animation: pulse 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse {
+          0% {
+            box-shadow: 0 0 0 0 rgba(239, 91, 107, 0.55);
+          }
+          70% {
+            box-shadow: 0 0 0 6px rgba(239, 91, 107, 0);
+          }
+          100% {
+            box-shadow: 0 0 0 0 rgba(239, 91, 107, 0);
+          }
+        }
+        .logo {
+          animation: glow 4s ease-in-out infinite;
+        }
+        @keyframes glow {
+          50% {
+            box-shadow: 0 0 14px 2px rgba(224, 51, 138, 0.55);
+          }
+        }
+        .btn.pri {
+          background-image: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.2) 50%, transparent 60%);
+          background-size: 250% 100%;
+          background-position: 130% 0;
+          background-repeat: no-repeat;
+          transition:
+            background-position 0.7s ease,
+            background-color 0.18s,
+            transform 0.15s;
+        }
+        .btn.pri:hover {
+          background-position: -30% 0;
+        }
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 4, 8, 0.6);
+        display: none;
+        place-items: center;
+        z-index: 50;
+        backdrop-filter: blur(2px);
+      }
+      .modal.on {
+        display: grid;
+      }
+      .dlg {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px 22px;
+        width: min(460px, 90vw);
+        box-shadow: 0 24px 60px -20px #000;
+      }
+      .dlg h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .dlg p {
+        color: var(--mut);
+        margin: 0 0 16px;
+      }
+      .dlg .row {
+        justify-content: flex-end;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .modal.on {
+          animation: fade 0.18s ease;
+        }
+        .modal.on .dlg {
+          animation: pop 0.26s cubic-bezier(0.2, 1.2, 0.4, 1);
+        }
+        @keyframes fade {
+          from {
+            opacity: 0;
+          }
+        }
+        @keyframes pop {
+          from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.96);
+          }
+        }
+      }
+      .working .btn:disabled,
+      .working .sw[data-t] {
+        opacity: 0.55;
+        pointer-events: none;
+      }
+      .nonode .card:not(#wavecard) {
+        opacity: 0.5;
+        pointer-events: none;
+        filter: saturate(0.6);
+      }
+      .banner.nonode-note {
+        display: none;
+      }
+      .nonode .banner.nonode-note {
+        display: flex;
+      }
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3a1c31;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side" aria-label="Sections">
+        <div class="brand">
+          <svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="bt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a163a"/><stop offset="1" stop-color="#180816"/></linearGradient><filter id="bg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="64" height="64" rx="15" fill="url(#bt)"/><g style="mix-blend-mode:screen" opacity=".55" filter="url(#bg)"><circle cx="32" cy="25.3" r="13.1" fill="#ff46a0"/><circle cx="25.6" cy="36.3" r="13.1" fill="#ff8c6e"/><circle cx="38.4" cy="36.3" r="13.1" fill="#965aff"/></g><g style="isolation:isolate"><circle cx="32" cy="25.3" r="13.1" fill="#ff46a0" style="mix-blend-mode:screen"/><circle cx="25.6" cy="36.3" r="13.1" fill="#ff8c6e" style="mix-blend-mode:screen"/><circle cx="38.4" cy="36.3" r="13.1" fill="#965aff" style="mix-blend-mode:screen"/></g><path d="M48.6 9.6l1.2 4.2 4.2 1.2-4.2 1.2-1.2 4.2-1.2-4.2-4.2-1.2 4.2-1.2z" fill="#fff4fa"/><path d="M53.1 21.4l.5 1.7 1.7.5-1.7.5-.5 1.7-.5-1.7-1.7-.5 1.7-.5z" fill="#ffe1f0"/></svg>
+          Blush
+        </div>
+        <button class="nav on" data-p="mods" aria-current="page">Mods</button>
+        <button class="nav" data-p="health">
+          Health
+          <span class="dot" id="hdot" title="Checking..."></span>
+        </button>
+        <button class="nav" data-p="theme">Theme</button>
+        <button class="nav" data-p="servers">Servers</button>
+        <button class="nav" data-p="browse">Browse</button>
+        <button class="nav" data-p="create">Add your own</button>
+        <div class="sp"></div>
+        <button class="nav" id="openf">Open mods folder</button>
+        <button class="nav" id="launch">Open Claude</button>
+      </aside>
+      <section class="main">
+        <div class="top" id="top"></div>
+        <div class="banner" id="banner">
+          <b>!</b>
+          <span>
+            Mod code changed. Start a new Claude Code session to load it; sessions that are already open keep the old version until you do.
+          </span>
+          <button class="btn sm" id="ack">Got it</button>
+        </div>
+
+        <div class="page on" id="p-mods">
+          <div class="hero">
+            <div style="flex: 1">
+              <h2>Mod this client</h2>
+              <p>Installs every bundled mod. Settings you change here reach running sessions in about 2 seconds.</p>
+            </div>
+            <button class="btn pri big" id="modall">Mod this client</button>
+          </div>
+          <div class="list" id="catalog">
+            <div class="skel"></div>
+            <div class="skel"></div>
+            <div class="skel"></div>
+            <div class="skel"></div>
+          </div>
+          <div id="others" class="hint"></div>
+        </div>
+
+        <div class="page" id="p-health">
+          <div class="hero">
+            <div style="flex: 1">
+              <h2>Health check</h2>
+              <p>Checks every step from this manager to your Claude Code sessions, and fixes what it can in one click.</p>
+            </div>
+            <button class="btn" id="deep" title="Also starts a hidden test session to prove the mods load (about 10 seconds)">
+              Full check
+            </button>
+            <button class="btn pri big" id="repair">Repair everything</button>
+          </div>
+          <div class="list checks" id="checks">
+            <div class="skel"></div>
+            <div class="skel"></div>
+            <div class="skel"></div>
+          </div>
+          <p class="hint">
+            Mods load when a session starts. A session that was already open before a mod was installed or updated keeps the old one until
+            you start a new session.
+          </p>
+        </div>
+
+        <div class="page" id="p-theme">
+          <div class="banner on nonode-note" style="margin: 0 0 14px">
+            Node.js is needed to check theme colours before they are applied, and it wasn't found. Install it from nodejs.org and reopen the
+            manager; the editor below stays off until then.
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content: space-between; margin-bottom: 8px">
+              <h3 style="margin: 0">Look</h3>
+              <span class="live" id="livechip">
+                <span class="sw on" id="auto" title="Apply every change automatically" aria-label="Live apply"></span>
+                Live apply
+                <b id="livestat"></b>
+              </span>
+            </div>
+            <div class="presets" id="presets"></div>
+            <div class="row">
+              <label class="f">
+                Accent
+                <input type="color" id="c-acc" />
+              </label>
+              <label class="f">
+                Background
+                <input type="color" id="c-bg" />
+              </label>
+              <label class="f">
+                Typing bar and panels
+                <input type="color" id="c-panel" />
+              </label>
+            </div>
+            <div class="hint">Colors are checked for readability before they are applied: if text would be hard to read, they are adjusted to the closest readable ones (the preview shows what you get).</div>
+          </div>
+          <div class="card">
+            <h3>Animated background</h3>
+            <div class="row">
+              <div class="row" style="gap: 10px">
+                <div class="sw" id="anim" aria-label="Floating shapes"></div>
+                <span>Floating shapes</span>
+              </div>
+              <label class="f">
+                Shapes
+                <span id="v-bub"></span>
+                <input type="range" id="bub" min="0" max="14" step="1" />
+              </label>
+              <label class="f">
+                Speed
+                <span id="v-spd"></span>
+                <input type="range" id="spd" min="0.5" max="2" step="0.1" />
+              </label>
+              <label class="f">
+                Visibility
+                <span id="v-opa"></span>
+                <input type="range" id="opa" min="0.5" max="2.5" step="0.1" />
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Edge wave</h3>
+            <div class="row">
+              <div class="row" style="gap: 10px">
+                <div class="sw" id="wave" aria-label="Edge wave"></div>
+                <span>Wave at the panel edge (behind the chat)</span>
+              </div>
+              <label class="f">
+                Strength
+                <span id="v-ws"></span>
+                <input type="range" id="ws" min="0.2" max="1" step="0.05" />
+              </label>
+              <label class="f">
+                Panel width
+                <span id="v-wp"></span>
+                <input type="range" id="wp" min="180" max="520" step="10" />
+              </label>
+            </div>
+          </div>
+          <div class="card" id="wavecard">
+            <h3>Sidebar wave (desktop app)</h3>
+            <p class="hint" style="margin: 0">
+              The hover wave on the app's left sidebar is a small script. It stays until the app window reloads or restarts; then paste it
+              again:
+            </p>
+            <ol class="steps">
+              <li>
+                Click
+                <b>Copy script</b>
+                .
+              </li>
+              <li>
+                In Claude:
+                <b>Developer</b>
+                menu,
+                <b>Show Dev Tools</b>
+                (
+                <kbd>Ctrl</kbd>
+                +
+                <kbd>Alt</kbd>
+                +
+                <kbd>I</kbd>
+                ), then
+                <b>Console</b>
+                .
+              </li>
+              <li>
+                Paste (
+                <kbd>Ctrl</kbd>
+                +
+                <kbd>V</kbd>
+                ) and press
+                <kbd>Enter</kbd>
+                .
+              </li>
+            </ol>
+            <button class="btn pri" id="copywave">Copy script</button>
+          </div>
+          <div class="card">
+            <h3>Preview</h3>
+            <div class="prev" id="prev">
+              <div class="msg">Here is how your colors sit together.</div>
+              <div class="bar" id="prevbar">
+                <span>+</span>
+                <span>Message Claude</span>
+              </div>
+            </div>
+            <div style="margin-top: 14px" class="row">
+              <button class="btn pri" id="apply">Apply now</button>
+              <span class="hint" style="margin: 0" id="applyhint">Changes reach running sessions in about 2 seconds.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="p-servers">
+          <div class="card">
+            <h3>Servers over SSH</h3>
+            <p class="hint" style="margin: 0 0 4px">
+              Sessions that run on a server load that server's own mods. Install puts your mods there; auto-sync keeps your settings in
+              step, so changes reach those sessions in about 2 seconds too. Hosts come from your SSH config.
+            </p>
+          </div>
+          <div class="list" id="servers"><div class="empty">Loading…</div></div>
+        </div>
+
+        <div class="page" id="p-browse">
+          <div class="card">
+            <h3>Find more mods</h3>
+            <div class="row">
+              <input type="search" id="q" placeholder="Search installable mods" aria-label="Search installable mods" style="flex: 1" />
+              <button class="btn" id="reload">Refresh</button>
+            </div>
+            <div class="row" style="margin-top: 12px">
+              <input
+                type="text"
+                id="mk"
+                placeholder="Add a source: owner/repo or git URL"
+                aria-label="Add a source: owner/repo or git URL"
+                style="flex: 1"
+              />
+              <button class="btn" id="addmk">Add source</button>
+            </div>
+          </div>
+          <div class="list" id="browse"><div class="empty">Open this tab to load the list.</div></div>
+        </div>
+
+        <div class="page" id="p-create">
+          <div class="card">
+            <h3>Add a mod from a folder</h3>
+            <p class="hint" style="margin: 0 0 12px">
+              Pick a folder that contains
+              <code>.claude-plugin/plugin.json</code>
+              . It is validated, copied here, and installed.
+            </p>
+            <button class="btn" id="addf">Choose folder…</button>
+          </div>
+          <div class="card">
+            <h3>Make a text line</h3>
+            <p class="hint" style="margin: 0 0 12px">Pins a line of text under the typing bar in every session.</p>
+            <div class="row">
+              <label class="f">
+                Name
+                <input type="text" id="sm-name" placeholder="my-note" style="min-width: 150px" />
+              </label>
+              <label class="f" style="flex: 1">
+                Text
+                <input type="text" id="sm-text" placeholder="Stay hydrated" maxlength="200" />
+              </label>
+              <button class="btn pri" id="sm-go" style="align-self: flex-end">Create</button>
+            </div>
+          </div>
+        </div>
+
+        <pre class="log" id="log"></pre>
+        <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
+          <div class="dlg">
+            <h3 id="m-title"></h3>
+            <p id="m-text"></p>
+            <div class="row">
+              <button class="btn" id="m-no">Cancel</button>
+              <button class="btn pri" id="m-yes">OK</button>
+            </div>
+          </div>
+        </div>
+        <div class="foot" id="foot">
+          <div class="spin"></div>
+          <div class="m" id="msg" role="status" aria-live="polite">Ready.</div>
+          <button class="btn sm" id="logbtn" aria-expanded="false" aria-controls="log">Details</button>
+        </div>
+      </section>
+    </div>
+    <script>
+      const $ = s => document.querySelector(s),
+        $$ = s => [...document.querySelectorAll(s)]
+      const esc = s =>
+        String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+      const pend = {}
+      let seq = 0,
+        busy = 0,
+        st = null,
+        browseItems = null
+      const wv = window.chrome && window.chrome.webview ? window.chrome.webview : { addEventListener() {}, postMessage() {} }
+      const preview = !(window.chrome && window.chrome.webview)
+      wv.addEventListener('message', e => {
+        const { id, result } = e.data
+        if (pend[id]) {
+          pend[id](result)
+          delete pend[id]
+        }
+      })
+      const raw = (cmd, args) =>
+        preview
+          ? Promise.resolve(mock(cmd, args))
+          : new Promise(r => {
+              const id = ++seq
+              pend[id] = r
+              wv.postMessage({ id, cmd, args })
+            })
+      function mock(cmd) {
+        if (cmd === 'quick')
+          return {
+            ok: true,
+            restartAny: true,
+            servers: [
+              { host: 'my-server', auto: true, last: { ok: true, at: '12:03:11', message: 'Synced' } },
+              { host: 'dingaling', auto: false },
+            ],
+            theme: null,
+            options: {
+              u: { enabled: true, show: 'both', separator: ' - ', resets: false },
+              guard: {
+                enabled: true,
+                rules: {
+                  rmRoot: true,
+                  forcePush: true,
+                  resetHard: true,
+                  gitClean: true,
+                  driveDelete: true,
+                  format: true,
+                  diskWrite: true,
+                  permRoot: true,
+                },
+                extra: [],
+              },
+              'turn-timer': { enabled: true, seconds: 120 },
+            },
+            catalog: [
+              {
+                name: 'pink-composer',
+                description: 'Custom color theme and light animated background',
+                custom: false,
+                bundled: '2.0.0',
+                restart: true,
+              },
+              {
+                name: 'u',
+                description: 'Shows 5-hour and weekly usage percentages under the typing bar',
+                custom: false,
+                bundled: '2.0.0',
+                restart: false,
+              },
+              {
+                name: 'guard',
+                description: 'Blocks dangerous shell commands like rm -rf on roots and force pushes',
+                custom: false,
+                bundled: '2.0.0',
+                restart: false,
+              },
+              {
+                name: 'turn-timer',
+                description: 'Shows a toast when a turn takes longer than two minutes',
+                custom: false,
+                bundled: '2.0.0',
+                restart: false,
+              },
+            ],
+          }
+        if (cmd === 'status')
+          return {
+            ok: true,
+            claudeApp: 'app-6.28899.6',
+            claudeRunning: true,
+            cli: '2.1.331 (Claude Code)',
+            node: true,
+            others: [],
+            catalog: [
+              { name: 'pink-composer', installed: true, enabled: true, version: '1.0.6' },
+              { name: 'u', installed: true, enabled: true, version: '2.0.0' },
+              { name: 'guard', installed: false },
+              { name: 'turn-timer', installed: true, enabled: false, version: '2.0.0' },
+            ],
+          }
+        if (cmd === 'browse')
+          return {
+            ok: true,
+            items: [
+              {
+                id: 'a@x',
+                name: 'example-mod',
+                description: 'A sample mod from a marketplace.',
+                market: 'claude-plugins-official',
+                count: 3474,
+                installed: false,
+              },
+            ],
+          }
+        if (cmd === 'doctor')
+          return {
+            ok: true,
+            checks: [
+              { label: 'Claude Code engine', level: 'ok', detail: "2.1.330 (the app's own)" },
+              { label: 'Mod files', level: 'ok', detail: 'Up to date' },
+              { label: 'Mod: u', level: 'bad', detail: 'Version 2.0.0 is older than 2.1.0', fix: 'repair' },
+              { label: 'Mod: guard', level: 'info', detail: 'Not installed', fix: 'install:guard' },
+              { label: 'Live settings: pink-composer', level: 'ok', detail: 'Saved Nov 26 16:20. Last read by a session Nov 26 16:21.' },
+            ],
+          }
+        if (cmd === 'waveScript') return { ok: true, script: '// wave' }
+        if (cmd === 'applyTheme') return { ok: true, message: 'Applied. Running sessions update within about 2 seconds.' }
+        return { ok: true, message: 'Preview mode: ' + cmd }
+      }
+      const JOBS =
+        '#modall,#repair,#deep,#apply,#addf,#sm-go,#addmk,#reload,[data-i],[data-inst],[data-sync],[data-chk],[data-fix],[data-d],[data-pid]'
+      function pauseJobs(on) {
+        $$(JOBS).forEach(b => {
+          if (on) {
+            if (!b.disabled) {
+              b.disabled = true
+              b.dataset.paused = '1'
+            }
+          } else if (b.dataset.paused) {
+            b.disabled = false
+            delete b.dataset.paused
+          }
+        })
+        $$('.sw[data-t]').forEach(x => {
+          if (on) {
+            x.setAttribute('aria-disabled', 'true')
+            x.tabIndex = -1
+          } else {
+            x.removeAttribute('aria-disabled')
+            x.tabIndex = 0
+          }
+        })
+      }
+      function setBusy(b, label) {
+        busy += b ? 1 : -1
+        $('#foot').classList.toggle('busy', busy > 0)
+        document.body.classList.toggle('working', busy > 0)
+        pauseJobs(busy > 0)
+        if (b && label) say(label, '')
+      }
+      function say(t, k) {
+        const m = $('#msg')
+        m.textContent = t
+        m.className = 'm ' + (k || '')
+        void m.offsetWidth
+        m.classList.add('flash')
+      }
+      // Plays the entrance animation once for a freshly drawn list, not on every redraw.
+      const entered = new Set()
+      function enter(el, key) {
+        ;[...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10)))
+        if (entered.has(key)) return
+        entered.add(key)
+        el.classList.add('enter')
+        setTimeout(() => el.classList.remove('enter'), 900)
+      }
+      // Instant commands (settings, theme) call with quiet:true and never block the screen; slow ones show the spinner.
+      async function call(cmd, args, label, quiet) {
+        if (!quiet && busy > 0) {
+          const m = 'Busy: the last task is still running. Try again when it finishes.'
+          say(m, '')
+          return { ok: false, skipped: true, message: m }
+        }
+        if (!quiet) setBusy(true, label)
+        let r
+        try {
+          r = await raw(cmd, args)
+        } catch (e) {
+          r = { ok: false, message: String(e) }
+        }
+        if (!quiet) setBusy(false)
+        if (r && r.message) say(r.message, r.ok ? 'ok' : 'bad')
+        const l = $('#log')
+        if (r && r.log && r.log.trim()) l.textContent = r.log.trim()
+        return r || { ok: false }
+      }
+      // A confirmation in the app's own style. Resolves true or false; Escape cancels, Enter confirms.
+      function ask(title, text, yes) {
+        if ($('#modal').classList.contains('on')) return Promise.resolve(false)
+        return new Promise(res => {
+          const m = $('#modal'),
+            back = document.activeElement
+          $('#m-title').textContent = title
+          $('#m-text').textContent = text
+          $('#m-yes').textContent = yes || 'OK'
+          m.classList.add('on')
+          $('#m-yes').focus()
+          const done = v => {
+            m.classList.remove('on')
+            document.removeEventListener('keydown', key, true)
+            $('#m-yes').onclick = $('#m-no').onclick = m.onclick = null
+            if (back && back.focus) back.focus()
+            res(v)
+          }
+          const key = e => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              done(false)
+            } else if (e.key === 'Tab') {
+              e.preventDefault()
+              ;(document.activeElement === $('#m-yes') ? $('#m-no') : $('#m-yes')).focus()
+            }
+          }
+          document.addEventListener('keydown', key, true)
+          $('#m-yes').onclick = () => done(true)
+          $('#m-no').onclick = () => done(false)
+          m.onclick = e => {
+            if (e.target === m) done(false)
+          }
+        })
+      }
+      const debounce = (fn, ms) => {
+        let t
+        return (...a) => {
+          clearTimeout(t)
+          t = setTimeout(() => fn(...a), ms)
+        }
+      }
+
+      // ---------- header ----------
+      function chips() {
+        const t = $('#top')
+        const c = (ok, txt) => `<span class="chip"><span class="dot ${ok}"></span>${esc(txt)}</span>`
+        if (st.statusFailed) {
+          t.innerHTML = c('bad', 'Could not check Claude Code: see the Health tab')
+          return
+        }
+        if (!st.cli && st.cli !== null && !('cli' in st)) {
+          t.innerHTML = c('warn', 'Checking Claude Code…')
+          return
+        }
+        t.innerHTML =
+          c(st.claudeApp ? 'ok' : 'bad', st.claudeApp ? 'Claude app ' + st.claudeApp.replace('app-', '') : 'Claude app not found') +
+          c(st.cli ? 'ok' : 'bad', st.cli ? 'Engine ' + String(st.cli).replace(' (Claude Code)', '') : 'Claude Code not found') +
+          c(st.node ? 'ok' : 'warn', st.node ? 'Node found' : 'Node missing (theme editor off)') +
+          (st.claudeRunning ? c('warn', 'Claude is running') : '')
+      }
+      function banner() {
+        $('#banner').classList.toggle('on', !!st.restartAny)
+        $('#p-theme').classList.toggle('nonode', st.node === false)
+        $$('#p-theme .card:not(#wavecard)').forEach(c => (c.inert = st.node === false))
+      }
+
+      // ---------- mods ----------
+      const OPTION_MODS = ['u', 'guard', 'turn-timer']
+      let openOpts = {}
+      function optsHtml(name) {
+        const o = (st.options || {})[name]
+        if (!o) return ''
+        if (name === 'u')
+          return `<div class="row"><label class="chk"><input type="checkbox" data-o="enabled" ${o.enabled ? 'checked' : ''}>Show the line</label>
+    <label class="f">Show<select data-o="show"><option value="both" ${o.show === 'both' ? 'selected' : ''}>5-hour and weekly</option><option value="five" ${o.show === 'five' ? 'selected' : ''}>5-hour only</option><option value="week" ${o.show === 'week' ? 'selected' : ''}>Weekly only</option></select></label>
+    <label class="f">Separator<input type="text" data-o="separator" value="${esc(o.separator)}" maxlength="8" style="min-width:70px;width:80px"></label>
+    <label class="chk"><input type="checkbox" data-o="resets" ${o.resets ? 'checked' : ''}>Show time until reset</label></div>`
+        if (name === 'guard') {
+          const R = {
+            rmRoot: 'Recursive delete of roots, home or wildcards',
+            forcePush: 'Force push',
+            resetHard: 'git reset --hard',
+            gitClean: 'git clean -fd',
+            driveDelete: 'Delete a whole drive or home',
+            format: 'Format or wipe a drive',
+            diskWrite: 'Write straight to a disk (dd, mkfs)',
+            permRoot: 'chmod/chown -R on a root',
+          }
+          return `<div class="row"><label class="chk"><input type="checkbox" data-o="enabled" ${o.enabled ? 'checked' : ''}>Guard is on</label></div>
+    <div class="row" style="margin-top:8px">${Object.entries(R)
+      .map(([k, v]) => `<label class="chk"><input type="checkbox" data-r="${k}" ${o.rules[k] !== false ? 'checked' : ''}>${esc(v)}</label>`)
+      .join('')}</div>
+    <label class="f" style="margin-top:10px">Your own blocked commands, one per line as <code>pattern =&gt; reason</code> (regular expressions)<textarea data-x rows="3" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px;font:12px Consolas,monospace;min-width:320px;width:100%">${esc((o.extra || []).map(e => e.pattern + ' => ' + e.reason).join('\n'))}</textarea></label>`
+        }
+        return `<div class="row"><label class="chk"><input type="checkbox" data-o="enabled" ${o.enabled ? 'checked' : ''}>Warn on long turns</label>
+    <label class="f">After this many seconds<input type="number" data-o="seconds" min="5" max="7200" value="${esc(o.seconds)}" style="min-width:110px;width:120px"></label></div>`
+      }
+      let renderLater = false
+      function renderMods() {
+        const el = $('#catalog')
+        const a = document.activeElement
+        if (a && el.contains(a) && a.closest('[data-box]')) {
+          renderLater = true
+          return
+        }
+        renderLater = false
+        // remember which control had keyboard focus, to put it back after the redraw
+        const keep = a && el.contains(a) ? ['data-t', 'data-i', 'data-opt', 'data-d'].find(k => a.hasAttribute(k)) : undefined
+        const keepSel = keep ? `[${keep}="${CSS.escape(a.getAttribute(keep))}"]` : undefined
+        if (!st.catalog.length) {
+          el.innerHTML = '<div class="empty">Nothing here yet. Click “Mod this client”.</div>'
+          return
+        }
+        el.innerHTML = st.catalog
+          .map(m => {
+            const canOpt = OPTION_MODS.includes(m.name)
+            const outdated = m.installed && m.bundled && m.version && cmp(m.version, m.bundled) < 0
+            return `<div class="item" data-mod="${esc(m.name)}"><div class="head"><div class="meta"><div class="name">${esc(m.name)}${m.custom ? '<span class="tag">yours</span>' : ''}${m.version ? `<span class="tag">v${esc(m.version)}</span>` : m.bundled ? `<span class="tag">v${esc(m.bundled)}</span>` : ''}${m.restart || outdated ? `<span class="bang" title="${outdated ? 'A newer version is available. ' : ''}Start a new Claude Code session to load it.">!</span>` : ''}</div><div class="desc">${esc(m.description)}</div></div>
+   ${canOpt && m.installed !== false ? `<button class="btn sm" data-opt="${esc(m.name)}" aria-expanded="${openOpts[m.name] ? 'true' : 'false'}" aria-controls="opts-${esc(m.name)}" aria-label="Options for ${esc(m.name)}">Options</button>` : ''}
+   ${outdated ? `<button class="btn sm" data-i="${esc(m.name)}">Update</button>` : ''}
+   ${m.installed ? `<div class="sw ${m.enabled ? 'on' : ''}" data-t="${esc(m.name)}" role="switch" tabindex="${busy > 0 ? -1 : 0}" aria-checked="${m.enabled ? 'true' : 'false'}" aria-label="${esc(m.name)} on or off" title="${m.enabled ? 'On' : 'Off'} (takes effect in new sessions)"></div>` : m.installed === false ? `<button class="btn" data-i="${esc(m.name)}">Install</button>` : ''}
+   ${m.custom ? `<button class="btn sm" data-d="${esc(m.name)}">Delete</button>` : ''}</div>
+   ${canOpt ? `<div class="opts ${openOpts[m.name] ? 'on' : ''}" id="opts-${esc(m.name)}" data-box="${esc(m.name)}" ${openOpts[m.name] ? '' : 'inert'}><div class="oin">${optsHtml(m.name)}</div></div>` : ''}</div>`
+          })
+          .join('')
+        enter(el, 'mods')
+        if (busy > 0) pauseJobs(true)
+        if (keepSel) {
+          const back = el.querySelector(keepSel)
+          if (back) back.focus({ preventScroll: true })
+        }
+        $('#others').textContent = (st.others || []).length
+          ? 'Also installed from other sources: ' + st.others.map(o => o.id).join(', ')
+          : ''
+      }
+      function cmp(a, b) {
+        const x = String(a).split('.').map(Number),
+          y = String(b).split('.').map(Number)
+        for (let i = 0; i < 3; i++) {
+          const d = (x[i] || 0) - (y[i] || 0)
+          if (d) return d
+        }
+        return 0
+      }
+      // One debounce per mod, so a quick change to one mod never swallows another mod's pending save.
+      const saveTimers = {}
+      const saveOpts = name => {
+        clearTimeout(saveTimers[name])
+        saveTimers[name] = setTimeout(() => {
+          delete saveTimers[name]
+          saveOptsNow(name)
+        }, 350)
+      }
+      const saveOptsNow = async name => {
+        const box = document.querySelector(`[data-box="${name}"]`)
+        if (!box) return
+        const o = { ...st.options[name] }
+        box.querySelectorAll('[data-o]').forEach(i => {
+          const k = i.dataset.o
+          if (i.type === 'number') {
+            const lo = +i.min || 0,
+              hi = +i.max || 1e9,
+              v = Math.min(hi, Math.max(lo, parseInt(i.value) || lo))
+            i.value = v
+            o[k] = v
+          } else o[k] = i.type === 'checkbox' ? i.checked : i.value
+        })
+        if (name === 'guard') {
+          o.rules = { ...o.rules }
+          box.querySelectorAll('[data-r]').forEach(i => (o.rules[i.dataset.r] = i.checked))
+          const ta = box.querySelector('[data-x]')
+          o.extra = ta.value
+            .split('\n')
+            .map((l, n) => ({ l: l.trim(), n: n + 1 }))
+            .filter(x => x.l)
+            .map(({ l, n }) => {
+              const i = l.lastIndexOf('=>')
+              return i < 0
+                ? { pattern: l, reason: 'your rule', line: n }
+                : { pattern: l.slice(0, i).trim(), reason: l.slice(i + 2).trim() || 'your rule', line: n }
+            })
+        }
+        if (name === 'guard') {
+          // the same limits the manager enforces, checked here so the message can point at the line
+          const ta = box.querySelector('[data-x]')
+          const refuse = msg => {
+            ta?.setAttribute('aria-invalid', 'true')
+            say(msg, 'bad')
+          }
+          const long = o.extra.find(x => x.pattern.length > 200 || x.reason.length > 100)
+          if (long) {
+            refuse(`Not saved: line ${long.line} is too long (patterns up to 200 characters, reasons up to 100).`)
+            return
+          }
+          const badRx = o.extra.find(x => {
+            try {
+              new RegExp(x.pattern, 'i')
+              return false
+            } catch (e) {
+              return true
+            }
+          })
+          if (badRx) {
+            refuse(`Not saved: line ${badRx.line} is not a valid regular expression: ${badRx.pattern}`)
+            return
+          }
+        }
+        if (name === 'guard') o.extra = o.extra.map(({ pattern, reason }) => ({ pattern, reason }))
+        const r = await call('setOptions', { name, options: o }, null, true)
+        if (r.ok) {
+          st.options[name] = o
+          box.querySelector('[data-x]')?.removeAttribute('aria-invalid')
+          say('Saved. Running sessions pick it up within about 2 seconds.', 'ok')
+        } else {
+          // not saved: show what is really in effect again (the message says why), but keep the patterns
+          // being typed so they can be corrected instead of retyped
+          const typed = box.querySelector('[data-x]')?.value
+          const inner = box.querySelector('.oin')
+          if (inner) inner.innerHTML = optsHtml(name)
+          const ta = box.querySelector('[data-x]')
+          if (ta && typed !== undefined) {
+            ta.value = typed
+            ta.setAttribute('aria-invalid', 'true')
+          }
+        }
+      }
+      // Guard patterns are saved when you leave the box, so half-typed patterns never go live.
+      $('#catalog').addEventListener('input', e => {
+        const box = e.target.closest('[data-box]')
+        if (box && !e.target.matches('[data-x]') && e.target.type !== 'checkbox' && e.target.type !== 'number') saveOpts(box.dataset.box)
+      })
+      $('#catalog').addEventListener('focusout', e => {
+        setTimeout(() => {
+          const a = document.activeElement
+          if (renderLater && !(a && a.closest && a.closest('[data-box]'))) renderMods()
+        }, 0)
+      })
+      $('#catalog').addEventListener('change', e => {
+        const box = e.target.closest('[data-box]')
+        if (!box) return
+        if (box.dataset.box === 'guard' && e.target.matches('[data-o="enabled"]') && !e.target.checked) {
+          const t = e.target
+          t.checked = true
+          ask('Turn the guard off?', 'Dangerous commands will no longer be blocked in any session.', 'Turn off').then(ok => {
+            if (ok) {
+              t.checked = false
+              saveOptsNow('guard')
+            }
+          })
+          return
+        }
+        // switches, choices and numbers are complete when they change: save at once (typed text waits a moment)
+        if (e.target.matches('input[type=checkbox], select, input[type=number], [data-x]')) {
+          clearTimeout(saveTimers[box.dataset.box])
+          saveOptsNow(box.dataset.box)
+        } else saveOpts(box.dataset.box)
+      })
+      // leaving the page with a save still waiting: send it now
+      const flushSaves = () => {
+        // a number or pattern still being typed saves on change: leaving the field fires it now
+        const a = document.activeElement
+        if (a && a.closest && a.closest('[data-box]') && typeof a.blur === 'function') a.blur()
+        for (const name of Object.keys(saveTimers)) {
+          clearTimeout(saveTimers[name])
+          delete saveTimers[name]
+          saveOptsNow(name)
+        }
+      }
+      window.addEventListener('pagehide', flushSaves)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushSaves()
+      })
+      $('#catalog').onclick = async e => {
+        const t = e.target.closest('[data-t]'),
+          i = e.target.closest('[data-i]'),
+          d = e.target.closest('[data-d]'),
+          o = e.target.closest('[data-opt]')
+        if (o) {
+          const open = !openOpts[o.dataset.opt]
+          const box = document.querySelector(`[data-box="${o.dataset.opt}"]`)
+          openOpts[o.dataset.opt] = open
+          box.classList.toggle('on', open)
+          // a closed panel is out of the way for the keyboard and screen readers too
+          box.inert = !open
+          o.setAttribute('aria-expanded', String(open))
+          return
+        }
+        if (t && t.getAttribute('aria-disabled') === 'true') return
+        if (t) {
+          const on = !t.classList.contains('on')
+          if (
+            t.dataset.t === 'guard' &&
+            !on &&
+            !(await ask('Turn the guard off?', 'Dangerous commands will no longer be blocked in new sessions.', 'Turn off'))
+          )
+            return
+          if (t.dataset.busy) return
+          t.dataset.busy = '1'
+          t.style.opacity = '.5'
+          try {
+            await call('toggle', { name: t.dataset.t, enabled: on })
+            await refresh()
+          } finally {
+            delete t.dataset.busy
+            t.style.opacity = ''
+          }
+        } else if (i) {
+          const name = i.dataset.i
+          await call('install', { name }, 'Installing…')
+          await refresh()
+          focusMod(name)
+        } else if (d) {
+          const name = d.dataset.d
+          if (await ask('Delete ' + name + '?', 'The mod and its files are removed.', 'Delete')) {
+            await call('removeCustom', { name }, 'Deleting…')
+            await refresh()
+            focusMod(name)
+          }
+        }
+      }
+      // Keyboard focus after a job that redrew the list: the mod's switch (installed), its Install or
+      // Update button, or, when the mod is gone, the first control in the list.
+      function focusMod(name) {
+        const sel = ['data-t', 'data-i', 'data-opt'].map(k => `[${k}="${CSS.escape(name)}"]`).join(',')
+        const el = $('#catalog').querySelector(sel) || $('#catalog').querySelector('.sw[data-t], button')
+        if (el) el.focus({ preventScroll: true })
+      }
+      $('#modall').onclick = async () => {
+        await call('modAll', null, 'Installing mods…')
+        await refresh()
+      }
+      $('#ack').onclick = async () => {
+        await call('ackRestart', null, null, true)
+        st.restartAny = false
+        st.catalog.forEach(m => (m.restart = false))
+        banner()
+        renderMods()
+      }
+
+      // ---------- theme (applied live) ----------
+      const PRESETS = {
+        Pink: ['#e0338a', '#140910', '#5a3049'],
+        Lavender: ['#8b6cf0', '#0f0b18', '#3d3260'],
+        Mint: ['#2fbf8f', '#08140f', '#1f3d33'],
+        Sky: ['#3b9cf0', '#080f18', '#203a52'],
+        Amber: ['#e0932f', '#140e07', '#4a3720'],
+        Mono: ['#9aa0a6', '#0e0e10', '#35353b'],
+      }
+      let theme = {
+        label: 'Pink',
+        accent: '#e0338a',
+        bg: '#140910',
+        panel: '#5a3049',
+        animation: true,
+        bubbles: 8,
+        speed: 1,
+        opacity: 1,
+        wave: { enabled: false, strength: 1, panel: 300 },
+      }
+      let auto = true
+      function hex(v) {
+        return /^#[0-9a-f]{6}$/i.test(v) ? v : '#000000'
+      }
+      function syncTheme() {
+        theme.wave = { enabled: false, strength: 1, panel: 300, ...(theme.wave || {}) }
+        $('#c-acc').value = hex(theme.accent)
+        $('#c-bg').value = hex(theme.bg)
+        $('#c-panel').value = hex(theme.panel)
+        $('#anim').classList.toggle('on', theme.animation)
+        $('#wave').classList.toggle('on', theme.wave.enabled)
+        $('#bub').value = theme.bubbles
+        $('#spd').value = theme.speed
+        $('#opa').value = theme.opacity
+        $('#ws').value = theme.wave.strength
+        $('#wp').value = theme.wave.panel
+        $('#v-bub').textContent = theme.bubbles
+        $('#v-spd').textContent = (+theme.speed).toFixed(1) + 'x'
+        $('#v-opa').textContent = (+theme.opacity).toFixed(1) + 'x'
+        $('#v-ws').textContent = Math.round(theme.wave.strength * 100) + '%'
+        $('#v-wp').textContent = theme.wave.panel + ' px'
+        $('#prev').style.background = theme.bg
+        $('#prevbar').style.background = theme.panel
+        $('#prevbar').style.boxShadow = '0 0 0 1px ' + theme.accent + '55 inset'
+        $$('.pre').forEach(p => {
+          const x = PRESETS[p.dataset.n]
+          p.classList.toggle('on', x[0] === theme.accent && x[1] === theme.bg && x[2] === theme.panel)
+        })
+        $('#auto').classList.toggle('on', auto)
+        $('#applyhint').textContent = auto ? 'Changes reach running sessions in about 2 seconds.' : 'Live apply is off: click Apply now.'
+      }
+      const doApply = async () => {
+        const r = await call('applyTheme', theme, null, true)
+        const s = $('#livestat')
+        if (r.ok) {
+          const n = new Date()
+          s.textContent = (r.adjusted ? 'applied, adjusted ' : 'applied ') + n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          s.style.color = 'var(--ok)'
+          // colours that couldn't work as picked were adjusted: the preview shows what Claude really got
+          const hint = $('#applyhint')
+          if (r.adjusted) {
+            $('#prev').style.background = r.adjusted.bg
+            $('#prevbar').style.background = r.adjusted.panel
+            hint.textContent = "Claude's dark mode needs a dark background and a slightly lighter bar, so your colours were adjusted to the ones in the preview. Your picks stay as you set them."
+          } else {
+            hint.textContent = auto ? 'Changes reach running sessions in about 2 seconds.' : 'Live apply is off: click Apply now.'
+          }
+        } else {
+          s.textContent = 'not applied'
+          s.style.color = 'var(--bad)'
+        }
+      }
+      const applyLater = debounce(doApply, 350)
+      function changed() {
+        syncTheme()
+        if (auto) applyLater()
+      }
+      $('#presets').innerHTML = Object.entries(PRESETS)
+        .map(([n, [a]]) => `<button class="pre" data-n="${n}"><i style="background:${a}"></i>${n}</button>`)
+        .join('')
+      $('#presets').onclick = e => {
+        const b = e.target.closest('.pre')
+        if (!b) return
+        const [a, bg, p] = PRESETS[b.dataset.n]
+        theme = { ...theme, label: b.dataset.n, accent: a, bg, panel: p }
+        changed()
+      }
+      ;[
+        ['#c-acc', 'accent'],
+        ['#c-bg', 'bg'],
+        ['#c-panel', 'panel'],
+      ].forEach(
+        ([s, k]) =>
+          ($(s).oninput = e => {
+            theme[k] = e.target.value
+            theme.label = 'Custom'
+            changed()
+          }),
+      )
+      ;[
+        ['#bub', 'bubbles', 1],
+        ['#spd', 'speed', 0],
+        ['#opa', 'opacity', 0],
+      ].forEach(
+        ([s, k, i]) =>
+          ($(s).oninput = e => {
+            theme[k] = i ? parseInt(e.target.value) : parseFloat(e.target.value)
+            changed()
+          }),
+      )
+      $('#ws').oninput = e => {
+        theme.wave.strength = parseFloat(e.target.value)
+        changed()
+      }
+      $('#wp').oninput = e => {
+        theme.wave.panel = parseInt(e.target.value)
+        changed()
+      }
+      $('#anim').onclick = () => {
+        theme.animation = !theme.animation
+        changed()
+      }
+      $('#wave').onclick = () => {
+        theme.wave.enabled = !theme.wave.enabled
+        changed()
+      }
+      $('#auto').onclick = () => {
+        auto = !auto
+        syncTheme()
+        if (auto) applyLater()
+      }
+      $('#apply').onclick = doApply
+
+      // ---------- servers ----------
+      function renderServers() {
+        const el = $('#servers')
+        const list = st.servers || []
+        if (!list.length) {
+          el.innerHTML = '<div class="empty">No hosts found in your SSH config.</div>'
+          return
+        }
+        setTimeout(() => {
+          enter(el, 'servers')
+          if (busy > 0) pauseJobs(true)
+        })
+        el.innerHTML = list
+          .map(
+            s => `<div class="item" data-host="${esc(s.host)}"><div class="srv"><div class="meta"><div class="name">${esc(s.host)}</div><div class="pill ${s.last ? (s.last.ok ? 'ok' : 'bad') : ''}" data-info>${s.last ? esc(s.last.message) + ' at ' + esc(s.last.at) : 'Not checked yet'}</div></div>
+   <button class="btn sm" data-chk aria-label="Check ${esc(s.host)}">Check</button><button class="btn" data-inst aria-label="Install mods on ${esc(s.host)}">Install mods</button><button class="btn sm" data-sync aria-label="Sync settings to ${esc(s.host)}">Sync now</button>
+   <label class="chk" title="Push every settings change to this server"><input type="checkbox" data-auto ${s.auto ? 'checked' : ''}>Auto-sync</label></div></div>`,
+          )
+          .join('')
+      }
+      $('#servers').onclick = async e => {
+        const row = e.target.closest('[data-host]')
+        if (!row) return
+        const host = row.dataset.host,
+          info = row.querySelector('[data-info]')
+        if (e.target.closest('[data-chk]')) {
+          if (busy > 0) {
+            say('Busy: the last task is still running. Try again when it finishes.', '')
+            return
+          }
+          info.textContent = 'Checking…'
+          info.className = 'pill'
+          const r = await call('serverStatus', { host }, 'Checking ' + host + '…')
+          if (r.ok) {
+            const mine = (r.mods || []).map(m => m.id.replace('@pinkmods', '') + ' v' + m.version).join(', ')
+            info.className = 'pill ok'
+            info.textContent =
+              'Claude Code ' + (r.version || '').replace(' (Claude Code)', '') + ' · ' + (mine ? 'mods: ' + mine : 'no mods installed')
+          } else {
+            info.className = 'pill bad'
+            info.textContent = r.message
+          }
+        } else if (e.target.closest('[data-inst]')) {
+          if (
+            await ask(
+              'Install mods on ' + host + '?',
+              'Copies your mods to the server and installs them with the Claude Code there. Takes about a minute.',
+              'Install',
+            )
+          ) {
+            info.textContent = 'Installing…'
+            const r = await call('serverInstall', { host }, 'Installing on ' + host + '… this can take a minute')
+            info.className = 'pill ' + (r.ok ? 'ok' : 'bad')
+            info.textContent = r.message
+            if (r.ok) {
+              const q = await raw('quick')
+              st.servers = q.servers
+              renderServers()
+            }
+          }
+        } else if (e.target.closest('[data-sync]')) {
+          const r = await call('serverSync', { host }, 'Syncing…')
+          info.className = 'pill ' + (r.ok ? 'ok' : 'bad')
+          info.textContent = r.message
+        }
+      }
+      $('#servers').onchange = async e => {
+        const a = e.target.closest('[data-auto]')
+        if (!a) return
+        const host = a.closest('[data-host]').dataset.host
+        const r = await call('serverAuto', { host, on: a.checked }, null, true)
+        if (!r.ok) a.checked = !a.checked
+      }
+
+      // ---------- browse / add / nav ----------
+      $$('.nav[data-p]').forEach(
+        b =>
+          (b.onclick = () => {
+            $$('.nav[data-p]').forEach(x => {
+              x.classList.toggle('on', x === b)
+              if (x === b) x.setAttribute('aria-current', 'page')
+              else x.removeAttribute('aria-current')
+            })
+            $$('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.p))
+            if (b.dataset.p === 'browse' && !browseItems) loadBrowse()
+          }),
+      )
+      $('#openf').onclick = () => call('openFolder', null, null, true)
+      $('#launch').onclick = () => call('launchClaude', null, null, true)
+      $('#logbtn').onclick = () => {
+        const l = $('#log'),
+          open = l.style.display !== 'block'
+        l.style.display = open ? 'block' : 'none'
+        $('#logbtn').setAttribute('aria-expanded', String(open))
+      }
+      async function loadBrowse() {
+        const el = $('#browse')
+        el.innerHTML = '<div class="empty">Loading…</div>'
+        const r = await call('browse', null, 'Loading mods…')
+        if (!r.ok) {
+          el.innerHTML = r.skipped
+            ? '<div class="empty">Busy with another task. Click Refresh in a moment.</div>'
+            : '<div class="empty">Could not load the list.</div>'
+          return
+        }
+        browseItems = r.items
+        drawBrowse()
+      }
+      function drawBrowse() {
+        setTimeout(() => enter($('#browse'), 'browse'))
+        const q = $('#q').value.trim().toLowerCase()
+        let it = browseItems || []
+        if (q) it = it.filter(x => (x.name + ' ' + x.description).toLowerCase().includes(q))
+        it = it.sort((a, b) => b.count - a.count).slice(0, 60)
+        $('#browse').innerHTML = it.length
+          ? it
+              .map(
+                x =>
+                  `<div class="item"><div class="head"><div class="meta"><div class="name">${esc(x.name)}<span class="tag">${esc(x.market)}</span>${x.count ? `<span class="tag">${x.count.toLocaleString()} installs</span>` : ''}</div><div class="desc">${esc(x.description)}</div></div>${x.installed ? '<span class="tag">installed</span>' : `<button class="btn" data-pid="${esc(x.id)}">Install</button>`}</div></div>`,
+              )
+              .join('')
+          : '<div class="empty">No matches.</div>'
+      }
+      $('#q').oninput = debounce(drawBrowse, 120)
+      $('#reload').onclick = loadBrowse
+      $('#browse').onclick = async e => {
+        const b = e.target.closest('[data-pid]')
+        if (!b) return
+        const r = await call('installPlugin', { pluginId: b.dataset.pid }, 'Installing…')
+        if (r.ok) {
+          const x = browseItems.find(y => y.id === b.dataset.pid)
+          if (x) x.installed = true
+          drawBrowse()
+          refresh()
+        }
+      }
+      $('#addmk').onclick = async () => {
+        const r = await call('addMarketplace', { source: $('#mk').value }, 'Adding source…')
+        if (r.ok) {
+          $('#mk').value = ''
+          browseItems = null
+          loadBrowse()
+        }
+      }
+      $('#addf').onclick = async () => {
+        await call('addFolder', null, 'Adding mod…')
+        await refresh()
+      }
+      $('#sm-go').onclick = async () => {
+        const r = await call('newStatusMod', { name: $('#sm-name').value.trim(), text: $('#sm-text').value.trim() }, 'Creating mod…')
+        if (r.ok) {
+          $('#sm-name').value = ''
+          $('#sm-text').value = ''
+        }
+        await refresh()
+      }
+      document.addEventListener('contextmenu', e => e.preventDefault())
+      // Switches are real switches for keyboards and screen readers.
+      const swAria = s => {
+        if (!s.hasAttribute('role')) {
+          s.setAttribute('role', 'switch')
+          s.setAttribute('tabindex', '0')
+        }
+        const v = String(s.classList.contains('on'))
+        if (s.getAttribute('aria-checked') !== v) s.setAttribute('aria-checked', v)
+      }
+      $$('.sw').forEach(swAria)
+      new MutationObserver(list => {
+        for (const m of list) {
+          if (m.type === 'attributes') {
+            if (m.target.classList.contains('sw')) swAria(m.target)
+          } else
+            for (const n of m.addedNodes)
+              if (n.nodeType === 1) {
+                if (n.classList.contains('sw')) swAria(n)
+                n.querySelectorAll('.sw').forEach(swAria)
+              }
+        }
+      }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })
+      document.addEventListener('keydown', e => {
+        if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('sw')) {
+          e.preventDefault()
+          e.target.click()
+        }
+      })
+
+      // ---------- health ----------
+      const RANK = { ok: 0, info: 1, warn: 2, bad: 3 }
+      function renderChecks(r) {
+        const el = $('#checks')
+        const list = (r && r.checks) || []
+        if (!r || !r.ok) {
+          el.innerHTML = '<div class="empty">' + esc((r && r.message) || 'The check could not run.') + '</div>'
+          return
+        }
+        el.innerHTML = list
+          .map(
+            c =>
+              `<div class="item"><div class="ck"><span class="dot ${esc(c.level)}"></span><div class="meta" style="flex:1;min-width:0"><div class="name">${esc(c.label)}</div><div class="desc">${esc(c.detail)}</div></div>${c.fix ? `<button class="btn sm" data-fix="${esc(c.fix)}" aria-label="Fix: ${esc(c.label)}">Fix</button>` : ''}</div></div>`,
+          )
+          .join('')
+        enter(el, 'health')
+        if (busy > 0) pauseJobs(true)
+        const worst = list.reduce((w, c) => ((RANK[c.level] || 0) > (RANK[w] || 0) ? c.level : w), 'ok')
+        const d = $('#hdot')
+        d.className = 'dot ' + (worst === 'info' ? 'ok' : worst)
+        d.title = worst === 'ok' || worst === 'info' ? 'All good' : 'Something needs attention'
+        d.closest('.nav').setAttribute('aria-label', 'Health: ' + d.title)
+      }
+      async function runDoctor(deep) {
+        if (deep) {
+          $('#checks').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'
+          entered.delete('health')
+        }
+        const r = await call('doctor', { deep: !!deep }, deep ? 'Starting a hidden test session to see which mods load...' : null, !deep)
+        renderChecks(r)
+        return r
+      }
+      $('#deep').onclick = () => runDoctor(true)
+      $('#repair').onclick = async () => {
+        if (
+          !(await ask(
+            'Repair everything?',
+            'Rewrites the mod files, updates the installed mods, rebuilds missing settings, and updates servers that have auto-sync on. Mods you switched off stay off.',
+            'Repair',
+          ))
+        )
+          return
+        const r = await call('repair', null, 'Repairing... this can take a minute')
+        await refresh()
+        await runDoctor(true)
+        say(r.message, r.ok ? 'ok' : 'bad')
+      }
+      $('#checks').onclick = async e => {
+        const b = e.target.closest('[data-fix]')
+        if (!b || b.disabled) return
+        const f = b.dataset.fix
+        if (
+          !f.startsWith('install:') &&
+          !f.startsWith('server:') &&
+          !(await ask(
+            'Repair everything?',
+            'Rewrites the mod files, updates the installed mods, rebuilds missing settings, and updates servers that have auto-sync on. Mods you switched off stay off.',
+            'Repair',
+          ))
+        )
+          return
+        b.disabled = true
+        let r
+        if (f.startsWith('install:')) r = await call('install', { name: f.slice(8) }, 'Installing...')
+        else if (f.startsWith('server:')) r = await call('serverInstall', { host: f.slice(7) }, 'Installing on ' + f.slice(7) + '...')
+        else r = await call('repair', null, 'Repairing...')
+        if (r && r.skipped) {
+          b.disabled = false
+          return
+        }
+        await refresh()
+        await runDoctor(false)
+      }
+
+      // ---------- sidebar wave ----------
+      async function copyText(t) {
+        try {
+          await navigator.clipboard.writeText(t)
+          return true
+        } catch (e) {
+          const a = document.createElement('textarea')
+          a.value = t
+          a.style.position = 'fixed'
+          a.style.opacity = '0'
+          document.body.appendChild(a)
+          a.select()
+          const ok = document.execCommand('copy')
+          a.remove()
+          return ok
+        }
+      }
+      $('#copywave').onclick = async () => {
+        const r = await raw('waveScript')
+        if (!r.ok) {
+          say(r.message, 'bad')
+          return
+        }
+        const b = $('#copywave')
+        if (await copyText(r.script)) {
+          say('Copied. Paste it into the Claude Dev Tools console and press Enter.', 'ok')
+          b.textContent = 'Copied'
+          setTimeout(() => (b.textContent = 'Copy script'), 1800)
+        } else say('Could not copy to the clipboard.', 'bad')
+      }
+
+      // ---------- loading: instant first paint, then the slower CLI status ----------
+      function merge(a, b) {
+        const m = new Map((a.catalog || []).map(x => [x.name, x]))
+        ;(b.catalog || []).forEach(x => m.set(x.name, { ...(m.get(x.name) || {}), ...x }))
+        return [...m.values()]
+      }
+      function useQuick(q) {
+        st = { ...(st || {}), ...q, catalog: merge(st || {}, q) }
+        if (q.theme) {
+          theme = { ...theme, ...q.theme }
+        }
+        syncTheme()
+        banner()
+        renderMods()
+        renderServers()
+        chips()
+      }
+      async function refresh() {
+        const q = await raw('quick')
+        if (q.ok) useQuick(q)
+        const s = await raw('status')
+        if (s && s.ok) {
+          st = { ...st, ...s, catalog: merge(st, s), statusFailed: false }
+          banner()
+          chips()
+          renderMods()
+          setModAll()
+        } else {
+          st.statusFailed = true
+          chips()
+        }
+      }
+      // "Mod this client" needs Claude Code; while a task runs it stays paused and comes back with the rest.
+      function setModAll() {
+        const b = $('#modall')
+        if (busy > 0) {
+          b.disabled = true
+          b.dataset.paused = st.cli ? '1' : ''
+          if (!st.cli) delete b.dataset.paused
+        } else b.disabled = !st.cli
+      }
+      const INIT = /*__INIT__*/ null
+      st = { catalog: [] }
+      chips()
+      // The window opens with its data already in it; the slower checks follow in the background.
+      ;(async () => {
+        if (INIT && INIT.ok) {
+          useQuick(INIT)
+          const s = await raw('status')
+          if (s && s.ok) {
+            st = { ...st, ...s, catalog: merge(st, s), statusFailed: false }
+            banner()
+            chips()
+            renderMods()
+            setModAll()
+          } else {
+            st.statusFailed = true
+            chips()
+          }
+        } else await refresh()
+        await runDoctor(false)
+      })()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Claude wave bump",
+  "version": "3.0.1",
+  "description": "The Pink Wave Bump hover animation for the sidebar on claude.ai. Fast, and works for any sidebar list.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "wave-bump.js"
+      ],
+      "css": [
+        "wave-bump.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

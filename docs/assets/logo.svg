@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Blush">
+  <defs>
+    <linearGradient id="bt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a163a"/>
+      <stop offset="1" stop-color="#180816"/>
+    </linearGradient>
+    <filter id="bg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bt)"/>
+  <g style="mix-blend-mode:screen" opacity=".55" filter="url(#bg)">
+    <circle cx="32" cy="25.3" r="13.1" fill="#ff46a0"/>
+    <circle cx="25.6" cy="36.3" r="13.1" fill="#ff8c6e"/>
+    <circle cx="38.4" cy="36.3" r="13.1" fill="#965aff"/>
+  </g>
+  <g style="isolation:isolate">
+    <circle cx="32" cy="25.3" r="13.1" fill="#ff46a0" style="mix-blend-mode:screen"/>
+    <circle cx="25.6" cy="36.3" r="13.1" fill="#ff8c6e" style="mix-blend-mode:screen"/>
+    <circle cx="38.4" cy="36.3" r="13.1" fill="#965aff" style="mix-blend-mode:screen"/>
+  </g>
+  <path d="M48.6 9.6l1.2 4.2 4.2 1.2-4.2 1.2-1.2 4.2-1.2-4.2-4.2-1.2 4.2-1.2z" fill="#fff4fa"/>
+  <path d="M53.1 21.4l.5 1.7 1.7.5-1.7.5-.5 1.7-.5-1.7-1.7-.5 1.7-.5z" fill="#ffe1f0"/>
+</svg>

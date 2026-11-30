@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+release/
+*.exe
+*.tmp
+manager-state.json
+__pycache__/
