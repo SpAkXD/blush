@@ -334,7 +334,8 @@ static partial class Backend
             // A copy in the mods folder keeps working if the download is moved or deleted.
             var bin = Path.Combine(ClaudeDir, "my-mods", "bin");
             Directory.CreateDirectory(bin);
-            var target = Path.Combine(bin, Path.GetFileName(exe));
+            // Always the same name, whatever the download was called (blush-term-windows-x64.exe…).
+            var target = Path.Combine(bin, OperatingSystem.IsWindows() ? "blush-term.exe" : "blush-term");
 
             if (!string.Equals(Path.GetFullPath(exe), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
             {
@@ -347,6 +348,17 @@ static partial class Backend
                     // the copy is running right now (an open session's status line): keep it
                     Note(ex);
                 }
+            }
+
+            if (!OperatingSystem.IsWindows())
+            {
+                try { File.SetUnixFileMode(target, File.GetUnixFileMode(target) | UnixFileMode.UserExecute); } catch (Exception ex) { Note(ex); }
+            }
+
+            // copies an earlier version left under the download's name
+            foreach (var old in Directory.GetFiles(bin, "blush-term*").Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase)))
+            {
+                try { File.Delete(old); } catch (Exception ex) { Note(ex); }
             }
 
             if (!ours && current != null)
@@ -420,6 +432,30 @@ static partial class Backend
             WriteSettings(s);
 
             return Ok("Saved. Claude Code picks it up in new sessions.");
+        }
+    }
+
+    // The usage the u mod saw last (its store keeps it for the next session), for the status line
+    // before Claude Code has numbers of its own (they arrive with the first reply).
+    public static JsonArray? SavedUsage()
+    {
+        try
+        {
+            var dir = Path.Combine(ClaudeDir, "plugins", "store");
+
+            if (!Directory.Exists(dir))
+            {
+                return null;
+            }
+
+            var file = new DirectoryInfo(dir).GetFiles("u_" + Market + "-*.json").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
+            var saved = file == null ? null : JsonNode.Parse(File.ReadAllText(file.FullName))?["limits"]?.ToString();
+
+            return saved == null ? null : JsonNode.Parse(saved) as JsonArray;
+        }
+        catch
+        {
+            return null;
         }
     }
 

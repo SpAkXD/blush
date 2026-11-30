@@ -139,6 +139,56 @@ const DEFAULTS: Opts = { enabled: true, show: 'both', separator: ' - ', resets: 
 let opts: Opts = DEFAULTS
 let limits: SessionRateLimit[] = []
 let shown: string | undefined
+// false in a terminal-only session whose Blush status line already shows the usage on its own row
+let isWanted = true
+let checkedAt = 0
+let sessionState: LiveState | undefined
+
+// The Blush status line (blush-term statusline) shows usage beside the model and folder, so in a
+// terminal with it on, a second row from this mod would only repeat it. A desktop or phone window
+// still gets this line: the status line is a terminal thing.
+async function wanted($: LiveEngine, state: LiveState): Promise<boolean> {
+  let surfaces: readonly string[] = []
+
+  try {
+    surfaces = await $.session.surfaces()
+  } catch {
+    return true
+  }
+
+  if (surfaces.length === 0 || surfaces.some(s => s !== 'terminal')) return true
+
+  for (const live of state.files) {
+    const settings = live.replace(/\/my-mods\/live\/[^/]+$/, '/settings.json')
+
+    try {
+      const text = await $.fs.read(settings)
+      const parsed = JSON.parse(typeof text === 'string' ? text : '{}')
+      const command = parsed?.statusLine?.command
+
+      return !(typeof command === 'string' && command.includes('blush-term'))
+    } catch {
+      // not here: try the next place
+    }
+  }
+
+  return true
+}
+
+// Shows the line, or clears it where it isn't wanted; only when something changed.
+async function refresh($: LiveEngine, state: LiveState, force: boolean) {
+  if (force || Date.now() - checkedAt > 30000) {
+    isWanted = await wanted($, state)
+    checkedAt = Date.now()
+  }
+
+  const text = isWanted ? render() : undefined
+
+  if (text !== shown) {
+    shown = text
+    $.ui.status(text)
+  }
+}
 
 const left = (iso: string | undefined) => {
   if (iso === undefined) return ''
@@ -199,20 +249,16 @@ export const register: Register = on => {
       limits = []
     }
 
-    shown = render()
-    $.ui.status(shown)
+    sessionState = state
+    await refresh($, state, true)
 
-    // New options, a countdown that moved on, or a window that reset: redraw only when the text changes.
+    // New options, a countdown that moved on, a window that reset, or the terminal's status line
+    // switched on or off: redraw only when the text changes.
     $.clock.every(2000, async () => {
       const changed = await pollLive($, state)
 
       if (changed !== undefined) applyOpts(changed)
-      const text = render()
-
-      if (text !== shown) {
-        shown = text
-        $.ui.status(text)
-      }
+      await refresh($, state, false)
     })
 
     return next(e)
@@ -229,8 +275,20 @@ export const register: Register = on => {
       }
     }
 
-    shown = render()
-    $.ui.status(shown)
+    if (sessionState !== undefined) await refresh($, sessionState, false)
+
+    return next(e)
+  })
+
+  // a desktop or phone window joined or left: it may want the line now, or not any more
+  on('session.attach', async ($, e, next) => {
+    if (sessionState !== undefined) await refresh($, sessionState, true)
+
+    return next(e)
+  })
+
+  on('session.detach', async ($, e, next) => {
+    if (sessionState !== undefined) await refresh($, sessionState, true)
 
     return next(e)
   })

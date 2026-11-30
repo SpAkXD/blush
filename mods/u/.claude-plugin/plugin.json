@@ -1,5 +1,11 @@
 {
   "name": "u",
-  "version": "2.4.3",
-  "description": "Shows 5-hour and weekly usage percentages under the typing bar"
+  "version": "2.4.5",
+  "description": "Shows 5-hour and weekly usage percentages under the typing bar",
+  "author": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "homepage": "https://spakxd.github.io/blush/",
+  "icon": ".claude-plugin/icon.png"
 }

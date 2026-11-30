@@ -1,5 +1,11 @@
 {
   "name": "turn-timer",
-  "version": "2.4.2",
-  "description": "Shows a toast when a turn takes longer than two minutes"
+  "version": "2.4.3",
+  "description": "Shows a toast when a turn takes longer than two minutes",
+  "author": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "homepage": "https://spakxd.github.io/blush/",
+  "icon": ".claude-plugin/icon.png"
 }

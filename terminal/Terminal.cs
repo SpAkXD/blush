@@ -232,15 +232,36 @@ static partial class Term
                 parts.Add(Level(ctx, $"ctx {ctx:0}%"));
             }
 
+            // Usage: Claude Code's own numbers, or before the first reply the ones the u mod saved.
+            var saved = j?["rate_limits"] is JsonObject ? null : Backend.SavedUsage();
+
             foreach (var (key, label) in new[] { ("five_hour", "5h"), ("seven_day", "week") })
             {
+                double? used = null;
+                long? at = null;
                 var lim = j?["rate_limits"]?[key];
 
-                if (lim?["used_percentage"] is JsonValue uv && uv.TryGetValue<double>(out var used))
+                if (lim?["used_percentage"] is JsonValue uv && uv.TryGetValue<double>(out var u))
                 {
-                    var reset = lim["resets_at"] is JsonValue rv && rv.TryGetValue<long>(out var at) ? Until(at) : "";
-                    parts.Add(Level(used, $"{label} {used:0}%") + (reset.Length > 0 ? Dim(" " + reset) : ""));
+                    used = u;
+                    at = lim["resets_at"] is JsonValue rv && rv.TryGetValue<long>(out var a) ? a : null;
                 }
+                else if (saved?.FirstOrDefault(x => x?["kind"]?.ToString() == key) is JsonNode s && s["percentUsed"] is JsonValue sv && sv.TryGetValue<double>(out var su))
+                {
+                    used = su;
+                    at = DateTimeOffset.TryParse(s["resetsAt"]?.ToString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var when) ? when.ToUnixTimeSeconds() : null;
+                }
+
+                if (used == null)
+                {
+                    continue;
+                }
+
+                // a window whose reset time has passed has really reset
+                var over = at != null && DateTimeOffset.FromUnixTimeSeconds(at.Value) <= DateTimeOffset.UtcNow;
+                var pct = over ? 0 : used.Value;
+                var reset = at == null || over ? "" : Until(at.Value);
+                parts.Add(Level(pct, $"{label} {pct:0}%") + (reset.Length > 0 ? Dim(" " + reset) : ""));
             }
 
             Console.Out.Write(string.Join(Dim(" · "), parts));

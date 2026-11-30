@@ -208,9 +208,11 @@ async function show($: EngineInterface) {
   try {
     const set = await $.theme.set(look())
 
-    // Say why nothing is drawn, and clear that note as soon as a window draws the theme.
+    // Not drawn means no desktop or phone window is attached (a terminal session): the theme
+    // stands and draws once one attaches, so there is nothing to tell. The terminal gets its
+    // colours from the Blush terminal theme instead. Clear any note an older version left.
     waiting = !set.isDrawn
-    $.ui.status(set.isDrawn ? undefined : set.reason)
+    $.ui.status(undefined)
 
     return true
   } catch {

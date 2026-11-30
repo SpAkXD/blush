@@ -1,5 +1,11 @@
 {
   "name": "guard",
-  "version": "2.29.2",
-  "description": "Blocks dangerous shell commands like rm -rf on roots and force pushes"
+  "version": "2.29.3",
+  "description": "Blocks dangerous shell commands like rm -rf on roots and force pushes",
+  "author": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "homepage": "https://spakxd.github.io/blush/",
+  "icon": ".claude-plugin/icon.png"
 }

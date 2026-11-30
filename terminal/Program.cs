@@ -313,7 +313,7 @@ static partial class Term
                 continue;
             }
 
-            await ModScreen(mods.First(m => S(m, "name") == c), st);
+            await ModScreen(mods.First(m => S(m, "name") == c)!, st);
         }
     }
 

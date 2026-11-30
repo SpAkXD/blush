@@ -1,5 +1,11 @@
 {
   "name": "pink-composer",
-  "version": "2.4.4",
-  "description": "Custom color theme and light animated background"
+  "version": "2.4.6",
+  "description": "Custom color theme and light animated background",
+  "author": {
+    "name": "SpAkXD",
+    "url": "https://github.com/SpAkXD/blush"
+  },
+  "homepage": "https://spakxd.github.io/blush/",
+  "icon": ".claude-plugin/icon.png"
 }
