@@ -138,7 +138,7 @@ const DEFAULTS: Opts = { enabled: true, show: 'both', separator: ' - ', resets: 
 
 let opts: Opts = DEFAULTS
 let limits: SessionRateLimit[] = []
-let isStale = false
+let shown: string | undefined
 
 const left = (iso: string | undefined) => {
   if (iso === undefined) return ''
@@ -162,14 +162,16 @@ const render = (): string | undefined => {
 
   const pct = (l: SessionRateLimit | undefined) => {
     if (l === undefined) return '–'
-    const reset = opts.resets ? left(l.resetsAt) : ''
+    // a window whose reset time has passed has really reset, even if the saved numbers say otherwise
+    const isOver = l.resetsAt !== undefined && Date.parse(l.resetsAt) <= Date.now()
+    const reset = opts.resets && !isOver ? left(l.resetsAt) : ''
 
-    return `${Math.round(l.percentUsed)}%${reset === '' ? '' : ` (${reset})`}`
+    return `${isOver ? 0 : Math.round(l.percentUsed)}%${reset === '' ? '' : ` (${reset})`}`
   }
 
   const parts = opts.show === 'five' ? [pct(five)] : opts.show === 'week' ? [pct(week)] : [pct(five), pct(week)]
 
-  return (isStale ? '~' : '') + parts.join(opts.separator)
+  return parts.join(opts.separator)
 }
 
 const applyOpts = (live: Record<string, unknown>) => {
@@ -188,26 +190,28 @@ export const register: Register = on => {
 
     if (live !== undefined) applyOpts(live)
 
-    // Show the last known numbers at once, marked with ~ until fresh ones arrive.
+    // Show the last known numbers at once (fresh ones replace them after Claude's next reply).
     try {
       const saved = await $.store.get('limits')
 
-      if (typeof saved === 'string') {
-        limits = JSON.parse(saved)
-        isStale = true
-      }
+      if (typeof saved === 'string') limits = JSON.parse(saved)
     } catch {
       limits = []
     }
 
-    $.ui.status(render())
+    shown = render()
+    $.ui.status(shown)
 
+    // New options, a countdown that moved on, or a window that reset: redraw only when the text changes.
     $.clock.every(2000, async () => {
       const changed = await pollLive($, state)
 
-      if (changed !== undefined) {
-        applyOpts(changed)
-        $.ui.status(render())
+      if (changed !== undefined) applyOpts(changed)
+      const text = render()
+
+      if (text !== shown) {
+        shown = text
+        $.ui.status(text)
       }
     })
 
@@ -217,7 +221,6 @@ export const register: Register = on => {
   on('session.measure', async ($, e, next) => {
     if (Array.isArray(e.rateLimits) && e.rateLimits.length > 0) {
       limits = e.rateLimits
-      isStale = false
 
       try {
         await $.store.set('limits', JSON.stringify(limits))
@@ -226,7 +229,8 @@ export const register: Register = on => {
       }
     }
 
-    $.ui.status(render())
+    shown = render()
+    $.ui.status(shown)
 
     return next(e)
   })
