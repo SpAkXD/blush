@@ -4,449 +4,548 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Blush: themes and mods for Claude Code</title>
-    <meta name="description" content="Pick your colours, add an animated background, see your usage limits and block dangerous commands in Claude Code and the Claude desktop app." />
+    <meta name="description" content="A small Windows app that themes Claude Code and the Claude desktop app, adds an animated background, shows your usage limits and blocks dangerous commands." />
     <meta property="og:title" content="Blush: themes and mods for Claude Code" />
-    <meta property="og:description" content="Your colours, an animated background, usage at a glance and a safety guard for Claude Code. Free and open source." />
+    <meta property="og:description" content="Your colours in Claude Code, an animated background, usage limits under the typing bar and a guard against dangerous commands. Free, MIT." />
     <meta property="og:image" content="https://spakxd.github.io/blush/assets/social.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
     <style>
+      /* Colours are Blush's own Pink preset; the preset buttons below swap them like the app does in Claude. */
       :root {
-        --bg: #12060f;
-        --bg2: #1d0b19;
-        --card: #241020;
-        --line: #3b1c33;
+        --bg: #140910;
+        --panel: #5a3049;
+        --acc: #e0338a;
+        --on: #ffffff;
         --text: #fcebf3;
-        --soft: #e9b6d0;
-        --mute: #b98aa3;
-        --pink: #ff46a0;
-        --peach: #ff8c6e;
-        --violet: #965aff;
+        --soft: #e7c3d5;
+        --mute: #bf98ad;
+        --line: color-mix(in srgb, var(--panel) 55%, var(--bg));
+        --raise: color-mix(in srgb, var(--panel) 22%, var(--bg));
+        --display: 'Fraunces', Georgia, serif;
+        --body: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+        --mono: 'JetBrains Mono', Consolas, monospace;
       }
       * {
         box-sizing: border-box;
-      }
-      html {
-        scroll-behavior: smooth;
       }
       body {
         margin: 0;
         background: var(--bg);
         color: var(--text);
-        font: 17px/1.6 'Segoe UI', system-ui, -apple-system, sans-serif;
-        overflow-x: hidden;
+        font: 18px/1.6 var(--body);
+        transition: background-color 0.4s ease-out;
       }
       a {
-        color: var(--pink);
+        color: var(--text);
+        text-decoration-color: var(--acc);
+        text-underline-offset: 3px;
+        text-decoration-thickness: 2px;
       }
-      .sky {
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        overflow: hidden;
-        background: radial-gradient(1000px 600px at 20% -10%, #4a163a 0%, transparent 70%), radial-gradient(900px 600px at 100% 20%, #2a1450 0%, transparent 70%), var(--bg);
+      a:hover {
+        color: var(--acc);
       }
-      .sky i {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(2px);
-        opacity: 0.12;
-        animation: float linear infinite;
+      :focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 3px;
+        border-radius: 4px;
       }
-      @keyframes float {
-        from {
-          transform: translateY(110vh) scale(0.8);
-        }
-        to {
-          transform: translateY(-20vh) scale(1.1);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .sky i {
-          animation: none;
-          display: none;
-        }
+      code,
+      .mono {
+        font-family: var(--mono);
+        font-size: 0.86em;
       }
       .wrap {
-        max-width: 1080px;
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 0 24px;
+        padding: 0 28px;
       }
-      nav {
+
+      /* top bar */
+      .top {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 22px 0;
+        gap: 10px;
+        padding-block: 22px;
       }
-      nav .name {
-        font-weight: 700;
-        font-size: 20px;
-        letter-spacing: 0.2px;
+      .top b {
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 21px;
       }
-      nav .sp {
-        flex: 1;
+      .top nav {
+        margin-left: auto;
+        display: flex;
+        gap: 26px;
+        font-size: 16px;
       }
-      nav a.link {
-        color: var(--soft);
+      .top nav a {
         text-decoration: none;
-        margin-left: 18px;
-        font-size: 15px;
+        color: var(--soft);
       }
-      nav a.link:hover {
+      .top nav a:hover {
         color: var(--text);
       }
+
+      /* hero: text left, the real app right */
       .hero {
-        text-align: center;
-        padding: 64px 0 40px;
+        display: grid;
+        grid-template-columns: 5fr 6fr;
+        gap: 56px;
+        align-items: center;
+        padding-block: 72px 96px;
       }
-      .hero img.mark {
-        width: 112px;
-        height: 112px;
-        filter: drop-shadow(0 16px 40px rgba(255, 70, 160, 0.35));
-        animation: bob 6s ease-in-out infinite;
-      }
-      @keyframes bob {
-        50% {
-          transform: translateY(-8px) rotate(-2deg);
-        }
+      h1,
+      h2 {
+        font-family: var(--display);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+        margin: 0;
       }
       h1 {
-        font-size: clamp(40px, 7vw, 72px);
-        line-height: 1.05;
-        margin: 22px 0 14px;
-        letter-spacing: -1.5px;
+        font-size: clamp(40px, 5.4vw, 64px);
       }
-      h1 span {
-        background: linear-gradient(90deg, var(--peach), var(--pink), var(--violet));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+      h1 em {
+        font-style: normal;
+        color: var(--acc);
+        transition: color 0.4s ease-out;
       }
-      .lead {
+      .hero p {
         color: var(--soft);
-        font-size: 20px;
-        max-width: 640px;
-        margin: 0 auto 30px;
+        font-size: 19px;
+        margin: 24px 0 32px;
+        max-width: 30em;
       }
-      .cta {
+      .get {
         display: flex;
-        gap: 12px;
-        justify-content: center;
+        align-items: center;
+        gap: 22px;
         flex-wrap: wrap;
       }
       .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 13px 24px;
-        border-radius: 12px;
-        font-weight: 600;
+        display: inline-block;
+        background: var(--acc);
+        color: var(--on);
+        font-weight: 700;
         text-decoration: none;
-        transition: transform 0.15s, box-shadow 0.15s;
+        padding: 14px 22px;
+        border-radius: 8px;
+        transition: background-color 0.4s ease-out, filter 0.15s;
       }
       .btn:hover {
-        transform: translateY(-2px);
+        color: var(--on);
+        filter: brightness(1.1);
       }
-      .btn.pri {
-        background: linear-gradient(135deg, var(--pink), #d92f86);
-        color: #fff;
-        box-shadow: 0 10px 30px rgba(255, 70, 160, 0.3);
-      }
-      .btn.sec {
-        border: 1px solid var(--line);
-        color: var(--text);
-        background: rgba(255, 255, 255, 0.03);
-      }
-      .small {
+      .meta {
         color: var(--mute);
-        font-size: 14px;
+        font-size: 15px;
         margin-top: 14px;
       }
-      .shot {
-        margin: 56px auto 0;
-        max-width: 900px;
-        border-radius: 16px;
-        overflow: hidden;
+      .frame {
         border: 1px solid var(--line);
-        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 70, 160, 0.08);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
       }
-      .shot img {
+      .frame img {
         display: block;
         width: 100%;
+        height: auto;
       }
-      section {
-        padding: 72px 0 8px;
+
+      /* try a preset: the page recolours itself */
+      .try {
+        background: var(--raise);
+        border-block: 1px solid var(--line);
+        padding: 44px 0;
+        transition: background-color 0.4s ease-out;
       }
-      h2 {
-        font-size: 34px;
-        letter-spacing: -0.5px;
-        margin: 0 0 10px;
-        text-align: center;
-      }
-      .sub {
-        text-align: center;
-        color: var(--soft);
-        margin: 0 auto 36px;
-        max-width: 620px;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 16px;
-      }
-      .card {
-        background: linear-gradient(180deg, var(--card), var(--bg2));
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 22px;
-        transition: transform 0.2s, border-color 0.2s;
-      }
-      .card:hover {
-        transform: translateY(-4px);
-        border-color: #5a2a4c;
-      }
-      .card .ico {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        display: grid;
-        place-items: center;
-        font-size: 21px;
-        margin-bottom: 12px;
-        background: rgba(255, 70, 160, 0.12);
-      }
-      .card h3 {
-        margin: 0 0 6px;
-        font-size: 18px;
-      }
-      .card p {
-        margin: 0;
-        color: var(--soft);
-        font-size: 15px;
-      }
-      code {
-        background: rgba(255, 255, 255, 0.06);
-        padding: 1px 6px;
-        border-radius: 6px;
-        font-size: 0.9em;
-      }
-      .steps {
-        counter-reset: s;
-        display: grid;
-        gap: 14px;
-        max-width: 720px;
-        margin: 0 auto;
-        padding: 0;
-        list-style: none;
-      }
-      .steps li {
-        counter-increment: s;
+      .try .wrap {
         display: flex;
-        gap: 16px;
-        align-items: flex-start;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 16px 18px;
-      }
-      .steps li::before {
-        content: counter(s);
-        flex: none;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        font-weight: 700;
-        background: linear-gradient(135deg, var(--peach), var(--pink));
-        color: #fff;
-      }
-      .two {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 28px;
         align-items: center;
-      }
-      @media (max-width: 800px) {
-        .two {
-          grid-template-columns: 1fr;
-        }
-      }
-      .two .shot {
-        margin: 0;
-      }
-      .two h2,
-      .two .sub {
-        text-align: left;
-        margin-left: 0;
-      }
-      .swatches {
-        display: flex;
-        gap: 10px;
+        gap: 40px;
         flex-wrap: wrap;
-        margin-top: 18px;
       }
-      .swatches b {
+      .try p {
+        margin: 0;
+        max-width: 25em;
+        color: var(--soft);
+      }
+      .try p strong {
+        color: var(--text);
+      }
+      .presets {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .presets button {
+        font: inherit;
+        font-size: 16px;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 16px 8px 12px;
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 7px 14px;
-        border-radius: 999px;
-        border: 1px solid var(--line);
-        font-weight: 500;
-        font-size: 14px;
-        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
       }
-      .swatches b::before {
-        content: '';
+      .presets button i {
         width: 12px;
         height: 12px;
         border-radius: 50%;
         background: var(--c);
       }
-      footer {
-        margin-top: 90px;
-        padding: 30px 0 50px;
+      .presets button[aria-pressed='true'] {
+        border-color: var(--acc);
+      }
+
+      /* the mods: rows, not cards */
+      .mods {
+        display: grid;
+        grid-template-columns: 4fr 7fr;
+        gap: 56px;
+        padding-block: 110px 60px;
+      }
+      h2 {
+        font-size: clamp(30px, 3.6vw, 42px);
+      }
+      .mods .intro p {
+        color: var(--soft);
+        margin: 18px 0 0;
+      }
+      .list {
+        margin: 0;
         border-top: 1px solid var(--line);
-        color: var(--mute);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 20px;
+        padding: 24px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .row dt {
+        font-family: var(--mono);
+        font-size: 16px;
+        color: var(--acc);
+        padding-top: 3px;
+        transition: color 0.4s ease-out;
+      }
+      .row dd {
+        margin: 0;
+      }
+      .row dd span {
+        display: block;
+        color: var(--soft);
+        font-size: 16px;
+        margin-top: 4px;
+      }
+      .status {
+        display: inline-block;
+        margin-top: 10px;
+        font-family: var(--mono);
         font-size: 14px;
-        text-align: center;
+        color: var(--mute);
+        background: var(--raise);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+      }
+      .status b {
+        color: var(--soft);
+        font-weight: 400;
+        margin-right: 10px;
+      }
+
+      /* guard spotlight */
+      .guard {
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 56px;
+        align-items: center;
+        padding-block: 60px 100px;
+      }
+      .term {
+        background: #0b0509;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 22px 24px;
+        font-family: var(--mono);
+        font-size: 15px;
+        line-height: 1.7;
+        color: #e8d6df;
+        overflow-x: auto;
+      }
+      .term .cmd::before {
+        content: '$ ';
+        color: #8d6f7f;
+      }
+      .term .no {
+        color: #ff9fb8;
+        margin-bottom: 14px;
+      }
+      .term .no:last-child {
+        margin-bottom: 0;
+      }
+      .guard p {
+        color: var(--soft);
+        margin: 18px 0 0;
+      }
+      .guard .fine {
+        font-size: 16px;
+        color: var(--mute);
+      }
+
+      /* install */
+      .install {
+        background: var(--raise);
+        border-top: 1px solid var(--line);
+        padding: 96px 0;
+        transition: background-color 0.4s ease-out;
+      }
+      .install .wrap {
+        display: grid;
+        grid-template-columns: 6fr 5fr;
+        gap: 56px;
+      }
+      ol.steps {
+        margin: 24px 0 0;
+        padding-left: 1.3em;
+      }
+      ol.steps li {
+        padding: 8px 0 8px 6px;
+      }
+      ol.steps li::marker {
+        font-family: var(--display);
+        font-weight: 600;
+        color: var(--acc);
+      }
+      .needs h3 {
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 22px;
+        margin: 6px 0 12px;
+      }
+      .needs ul {
+        margin: 0;
+        padding-left: 1.1em;
+        color: var(--soft);
+        font-size: 16px;
+      }
+      .needs li {
+        padding: 4px 0;
+      }
+
+      footer {
+        padding: 40px 0 56px;
+        color: var(--mute);
+        font-size: 15px;
+      }
+      footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      footer p {
+        margin: 0;
+        max-width: 38em;
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .mods,
+        .guard,
+        .install .wrap {
+          grid-template-columns: 1fr;
+          gap: 36px;
+        }
+        .hero {
+          padding-block: 40px 64px;
+        }
+        .mods {
+          padding-top: 72px;
+        }
+        .row {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+        .top nav {
+          gap: 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="sky" aria-hidden="true"></div>
-
-    <div class="wrap">
-      <nav>
-        <img src="assets/logo.svg" width="32" height="32" alt="" />
-        <span class="name">Blush</span>
-        <span class="sp"></span>
-        <a class="link" href="#features">Features</a>
-        <a class="link" href="#install">Install</a>
-        <a class="link" href="https://github.com/SpAkXD/blush">GitHub</a>
+    <div class="wrap top">
+      <img src="assets/logo.svg" width="30" height="30" alt="" />
+      <b>Blush</b>
+      <nav aria-label="Main">
+        <a href="#mods">Mods</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/SpAkXD/blush">GitHub</a>
       </nav>
-
-      <header class="hero">
-        <img class="mark" src="assets/logo.svg" alt="Blush logo" />
-        <h1>Make Claude <span>yours</span>.</h1>
-        <p class="lead">Themes, a soft animated background, your usage limits at a glance and a guard against dangerous commands, for Claude Code and the Claude desktop app.</p>
-        <div class="cta">
-          <a class="btn pri" href="https://github.com/SpAkXD/blush/releases/latest">Download for Windows</a>
-          <a class="btn sec" href="https://github.com/SpAkXD/blush">View the source</a>
-        </div>
-        <p class="small">Free and open source · one file, nothing to install · changes appear in about 2 seconds</p>
-        <div class="shot"><img src="assets/screenshot-theme.png" alt="The Theme tab in Blush: presets, colour pickers and background animation settings" /></div>
-      </header>
-
-      <section id="features">
-        <h2>Four mods, one click</h2>
-        <p class="sub">Blush installs them through Claude Code's official plugin system. Switch each one on or off any time.</p>
-        <div class="grid">
-          <div class="card">
-            <div class="ico">🎨</div>
-            <h3>Your colours</h3>
-            <p>Six presets or any accent, background and panel colours. Hard-to-read combinations are fixed for you automatically.</p>
-          </div>
-          <div class="card">
-            <div class="ico">🫧</div>
-            <h3>Animated background</h3>
-            <p>Soft floating shapes behind the chat and a wave that follows your cursor along the panel edge. Tune count, speed and visibility.</p>
-          </div>
-          <div class="card">
-            <div class="ico">📊</div>
-            <h3>Usage at a glance</h3>
-            <p>Your 5-hour and weekly limits as percentages under the typing bar, with the time until they reset.</p>
-          </div>
-          <div class="card">
-            <div class="ico">🛡️</div>
-            <h3>Guard</h3>
-            <p>Stops <code>rm -rf ~</code>, force pushes, <code>git reset --hard</code>, disk wipes and more before they run. Add your own patterns.</p>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div class="two">
-          <div>
-            <h2>Live, everywhere</h2>
-            <p class="sub">Change a setting and every running session follows in about 2 seconds, no restart. Use Claude Code over SSH? Blush puts the same mods on your servers and keeps them in sync.</p>
-            <div class="swatches">
-              <b style="--c: #e0338a">Pink</b>
-              <b style="--c: #8b6cf0">Lavender</b>
-              <b style="--c: #2fbf8f">Mint</b>
-              <b style="--c: #3b9cf0">Sky</b>
-              <b style="--c: #e0932f">Amber</b>
-              <b style="--c: #9aa0a6">Mono</b>
-            </div>
-          </div>
-          <div class="shot"><img src="assets/screenshot-mods.png" alt="The Mods tab in Blush with four mods switched on" /></div>
-        </div>
-      </section>
-
-      <section>
-        <h2>And a few more things</h2>
-        <p class="sub">The app around the mods.</p>
-        <div class="grid">
-          <div class="card">
-            <div class="ico">🩺</div>
-            <h3>Health and Repair</h3>
-            <p>Checks every step, even starts a hidden test session, and fixes anything broken in one click.</p>
-          </div>
-          <div class="card">
-            <div class="ico">🧩</div>
-            <h3>Make your own</h3>
-            <p>Install a mod from a folder, or make a text line that shows under the typing bar in every session.</p>
-          </div>
-          <div class="card">
-            <div class="ico">🔎</div>
-            <h3>Browse plugins</h3>
-            <p>Search and install plugins from the marketplaces you have added.</p>
-          </div>
-          <div class="card">
-            <div class="ico">🌊</div>
-            <h3>Sidebar wave</h3>
-            <p>A browser extension (and a desktop paste-in) that makes the chat list ripple around your cursor.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="install">
-        <h2>Get started in a minute</h2>
-        <p class="sub">Windows 10 or 11, with the Claude desktop app or Claude Code installed.</p>
-        <ol class="steps">
-          <li><div>Download <b>Blush.exe</b> from the <a href="https://github.com/SpAkXD/blush/releases/latest">latest release</a>.</div></li>
-          <li><div>Run it. If Windows SmartScreen warns you, click <b>More info</b>, then <b>Run anyway</b> (the app isn't signed).</div></li>
-          <li><div>Click <b>Mod this client</b>.</div></li>
-          <li><div>Start a new Claude Code session. That's it: open the <b>Theme</b> tab and play.</div></li>
-        </ol>
-        <p class="small" style="text-align: center">Changing theme colours needs <a href="https://nodejs.org">Node.js</a>. Everything else works without it.</p>
-      </section>
-
-      <section>
-        <h2>Safe by design</h2>
-        <p class="sub">Blush never edits or patches the Claude app, never opens debug ports and never touches your permission settings. Everything lives in <code>~/.claude/my-mods</code> and comes off with one command.</p>
-      </section>
-
-      <footer>
-        <p>Made with 💗 by <a href="https://github.com/SpAkXD">SpAkXD</a> · <a href="https://github.com/SpAkXD/blush/blob/main/LICENSE">MIT license</a></p>
-        <p>Blush is a fan project and is not made by, affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.</p>
-      </footer>
     </div>
 
+    <main>
+      <section class="wrap hero">
+        <div>
+          <h1>Claude Code, in <em>your</em> colours.</h1>
+          <p>Blush is a small Windows app that themes Claude Code and the Claude desktop app, adds a calm animated background, shows your usage limits under the typing bar and stops dangerous commands. Change a setting and every open session follows in about two seconds.</p>
+          <div class="get">
+            <a class="btn" href="https://github.com/SpAkXD/blush/releases/latest/download/Blush.exe">Download Blush.exe</a>
+            <a href="https://github.com/SpAkXD/blush">Read the source</a>
+          </div>
+          <div class="meta">Windows 10 and 11 · 63 MB · free and open source (MIT)</div>
+        </div>
+        <div class="frame">
+          <img src="assets/screenshot-theme.png" width="1084" height="690" alt="Blush's Theme tab: six colour presets, accent, background and panel colour pickers, and the floating shapes animation with sliders for count, speed and visibility" />
+        </div>
+      </section>
+
+      <section class="try" aria-label="Try the presets">
+        <div class="wrap">
+          <p><strong>Try a preset.</strong> These are Blush's six built-in looks. Click one and this page changes colour, the same way Claude does.</p>
+          <div class="presets" id="presets"></div>
+        </div>
+      </section>
+
+      <section class="wrap mods" id="mods">
+        <div class="intro">
+          <h2>Four mods. Switch each one on or off.</h2>
+          <p>They are ordinary Claude Code plugins, installed through Claude's own plugin system. Blush never edits the Claude app itself.</p>
+        </div>
+        <dl class="list">
+          <div class="row">
+            <dt>pink-composer</dt>
+            <dd>
+              Your colour theme and an animated background.
+              <span>Pick a preset or any three colours. If text would be hard to read, Blush moves your colours to the closest readable ones and shows you the result. Floating shapes drift behind the chat, and a soft wave follows your cursor along the panel edge.</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>u</dt>
+            <dd>
+              Your usage limits, always in view.
+              <span>The 5-hour and weekly percentages sit under the typing bar, optionally with the time until each resets.</span>
+              <span class="status"><b>u</b>42% (3h) - 18% (5d)</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>guard</dt>
+            <dd>
+              Stops destructive shell commands before they run.
+              <span>Deleting your home or system folders, force pushes, <code>git reset --hard</code>, disk wipes. Add your own patterns on the Mods tab.</span>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>turn-timer</dt>
+            <dd>
+              A note when one turn runs long.
+              <span>If Claude has been working on a single reply for more than two minutes, you get a small pop-up so you can check on it.</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wrap guard" aria-labelledby="guard-h">
+        <div class="term" role="img" aria-label="Three commands Claude tried to run, each blocked by the guard with its reason">
+          <div class="cmd">rm -rf ~</div>
+          <div class="no">guard: blocked (recursive delete of a root, home, system folder or wildcard).</div>
+          <div class="cmd">git push --force origin main</div>
+          <div class="no">guard: blocked (force or mirror push (use --force-with-lease)).</div>
+          <div class="cmd">cd ~ &amp;&amp; bash -c "rm -rf Documents"</div>
+          <div class="no">guard: blocked (recursive delete of a root, home, system folder or wildcard).</div>
+        </div>
+        <div>
+          <h2 id="guard-h">It reads commands the way a shell does.</h2>
+          <p>Quotes, pipes, <code>cd</code>, <code>bash -c</code>, PowerShell, wildcards and Windows paths are all followed, so a dangerous command can't hide behind a wrapper. Every build runs it against 667 written test cases and 48,265 generated commands.</p>
+          <p class="fine">It's a seatbelt, not a sandbox: a script Claude writes and runs can still do anything you can. <a href="https://github.com/SpAkXD/blush/blob/main/docs/TECHNICAL.md#the-guard-what-it-covers">What it covers</a></p>
+        </div>
+      </section>
+
+      <section class="install" id="install" aria-labelledby="install-h">
+        <div class="wrap">
+          <div>
+            <h2 id="install-h">Set up in a minute.</h2>
+            <ol class="steps">
+              <li>Download <a href="https://github.com/SpAkXD/blush/releases/latest/download/Blush.exe">Blush.exe</a>. It's one file; nothing to install.</li>
+              <li>Run it. Windows may say it protected your PC because the app isn't signed: choose <b>More info</b>, then <b>Run anyway</b>.</li>
+              <li>Click <b>Mod this client</b>.</li>
+              <li>Start a new Claude Code session. Then open the <b>Theme</b> tab and change whatever you like.</li>
+            </ol>
+          </div>
+          <div class="needs">
+            <h3>You'll need</h3>
+            <ul>
+              <li>Windows 10 or 11</li>
+              <li>The <a href="https://claude.ai/download">Claude desktop app</a> or Claude Code</li>
+              <li><a href="https://nodejs.org">Node.js</a>, only for changing theme colours</li>
+            </ul>
+            <h3 style="margin-top: 28px">Also in the app</h3>
+            <ul>
+              <li>Health check and one-click Repair</li>
+              <li>Install and sync the mods on SSH servers</li>
+              <li>Browse and install plugins</li>
+              <li>Add your own mod from a folder</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>Made by <a href="https://github.com/SpAkXD">SpAkXD</a>. <a href="https://github.com/SpAkXD/blush/blob/main/LICENSE">MIT license</a>.</p>
+        <p>Blush is a fan project, not made by, affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.</p>
+      </div>
+    </footer>
+
     <script>
-      // Floating shapes in the background, like the mod itself.
-      const sky = document.querySelector('.sky')
-      const colors = ['#ff46a0', '#965aff', '#ff8c6e']
-      for (let i = 0; i < 14; i++) {
-        const b = document.createElement('i')
-        const size = 40 + Math.random() * 140
-        b.style.width = b.style.height = size + 'px'
-        b.style.left = Math.random() * 100 + 'vw'
-        b.style.background = colors[i % 3]
-        b.style.animationDuration = 22 + Math.random() * 26 + 's'
-        b.style.animationDelay = -Math.random() * 40 + 's'
-        sky.appendChild(b)
+      // The app's real presets: accent, background, panel.
+      const PRESETS = {
+        Pink: ['#e0338a', '#140910', '#5a3049'],
+        Lavender: ['#8b6cf0', '#0f0b18', '#3d3260'],
+        Mint: ['#2fbf8f', '#08140f', '#1f3d33'],
+        Sky: ['#3b9cf0', '#080f18', '#203a52'],
+        Amber: ['#e0932f', '#140e07', '#4a3720'],
+        Mono: ['#9aa0a6', '#0e0e10', '#35353b'],
+      }
+      // Button text: white or near-black, whichever reads better on the accent.
+      const lum = hex => {
+        const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+      }
+      const onColor = acc => (1.05 / (lum(acc) + 0.05) >= (lum(acc) + 0.05) / (lum('#140910') + 0.05) ? '#ffffff' : '#140910')
+      const box = document.getElementById('presets')
+      for (const [name, [acc]] of Object.entries(PRESETS)) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.style.setProperty('--c', acc)
+        b.setAttribute('aria-pressed', String(name === 'Pink'))
+        b.innerHTML = '<i></i>' + name
+        b.onclick = () => {
+          const [a, bg, panel] = PRESETS[name]
+          const root = document.documentElement.style
+          root.setProperty('--acc', a)
+          root.setProperty('--bg', bg)
+          root.setProperty('--panel', panel)
+          root.setProperty('--on', onColor(a))
+          box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+        }
+        box.appendChild(b)
       }
     </script>
   </body>
